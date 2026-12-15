@@ -99,6 +99,48 @@
    "pred_pass_count": 14,
    "predicted_total": 14,
    "input_tokens": 22440
+  },
+  {
+   "arm": "mega",
+   "predicted_runs": 960,
+   "scored": 960,
+   "accuracy": 1.0,
+   "accuracy_strict": 0.8615,
+   "per_generation": {
+    "g32": {
+     "n": 240,
+     "accuracy": 1.0,
+     "truth_pass": 189,
+     "pred_pass": 189
+    },
+    "g33": {
+     "n": 240,
+     "accuracy": 1.0,
+     "truth_pass": 166,
+     "pred_pass": 166
+    },
+    "g331": {
+     "n": 240,
+     "accuracy": 1.0,
+     "truth_pass": 176,
+     "pred_pass": 176
+    },
+    "g34": {
+     "n": 240,
+     "accuracy": 1.0,
+     "truth_pass": 182,
+     "pred_pass": 182
+    }
+   },
+   "model_totals": {
+    "g32": 189,
+    "g33": 166,
+    "g331": 176,
+    "g34": 182
+   },
+   "pred_pass_count": 713,
+   "predicted_total": null,
+   "input_tokens": 99246
   }
  ]
 }

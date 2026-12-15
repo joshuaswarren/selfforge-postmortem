@@ -45,9 +45,9 @@ loose = [a["accuracy"] if a["accuracy"] is not None else a.get("band_accuracy", 
 strict = [a.get("accuracy_strict") if a.get("accuracy_strict") is not None else a.get("band_accuracy", 0) for a in arms]
 for i, a in enumerate(arms):
     hatch = "//" if a["arm"] in labelled else ""
-    ax.bar(i - w / 2, a["accuracy"], w, color=BLUE, hatch=hatch,
+    ax.bar(i - w / 2, loose[i], w, color=BLUE, hatch=hatch,
            label="vs answer-key gate (189 correct runs)" if i == 0 else None)
-    ax.bar(i + w / 2, a.get("accuracy_strict", a["accuracy"]), w, color=ORANGE, hatch=hatch,
+    ax.bar(i + w / 2, strict[i], w, color=ORANGE, hatch=hatch,
            label="vs asked gate (76 correct+fast runs)" if i == 0 else None)
 labelled_patch = mpatches.Patch(facecolor="white", edgecolor="black", hatch="//",
                                 label="gate label present in prompt")

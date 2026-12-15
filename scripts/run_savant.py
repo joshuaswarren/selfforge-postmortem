@@ -113,6 +113,7 @@ PROMPT_FILES = {
     "full": PACKED / "prompt_full_labelled.md",
     "timing": PACKED / "prompt_code_timing.md",
     "bands": PACKED / "prompt_bands.md",
+    "mega": PACKED / "prompt_mega.md",
     "blind": PACKED / "prompt_blind.md",
     "leakfree": PACKED / "prompt_leakfree.md",
     "small": PACKED / "prompts_small.json",
@@ -140,6 +141,7 @@ def main() -> None:
         "blind": PACKED / "prompt_blind.md",
         "leakfree": PACKED / "prompt_leakfree.md",
         "bands": PACKED / "prompt_bands.md",
+    "mega": PACKED / "prompt_mega.md",
         "small": PACKED / "prompts_small.json",
         "rag": PACKED / "prompts_rag.json",
     }
@@ -151,6 +153,9 @@ def main() -> None:
     if which in ("blind",):
         bp = (PACKED / "prompt_blind.md").read_text()
         arms["blind"] = [{"id": "ALL", "context": bp, "context_chars": len(bp), "question": ""}]
+    if which in ("mega",):
+        mp = PROMPT_FILES["mega"].read_text()
+        arms["mega"] = [{"id": "ALL", "context": mp, "context_chars": len(mp), "question": ""}]
     if which in ("bands",):
         zp = PROMPT_FILES["bands"].read_text()
         arms["bands"] = [{"id": "ALL", "context": zp, "context_chars": len(zp), "question": ""}]

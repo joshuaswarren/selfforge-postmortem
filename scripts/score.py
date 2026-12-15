@@ -51,6 +51,64 @@ BAND_TOTALS = {b: sum(1 for v in BANDS.values() if v == b)
 BAND_LINE = re.compile(
     r"(?:run\s+)?(?:#|opt-)?(\d{1,3})\s*[:.)-]\s*(FAST|MID|SLOW|FAIL)\b", re.I)
 
+# --- mega arm: 4 generations x 240, keys 'gXX-N' -----------------------------
+GEN_FILES = {"g32": "evalg32_v4_all.jsonl", "g33": "g33-eval-all.jsonl",
+             "g331": "g331-eval-all.jsonl", "g34": "g34-eval-all.jsonl"}
+MEGA_LINE = re.compile(
+    r"\b(g331|g34|g33|g32)-(\d{1,3})\s*[:.)-]\s*(PASS|FAIL)\b", re.I)
+MEGA_TOTAL = re.compile(r"TOTAL\s+(g331|g34|g33|g32)\s*[:=]?\s*(\d{1,3})", re.I)
+
+
+def mega_truth():
+    # gate convention: win/pass OR a speedup-fail (numerically correct but
+    # under the 1.5x bar) counts as a correct run - same label as apply_rules.
+    truth = {}
+    strict = {}
+    for tag, fn in GEN_FILES.items():
+        for i, l in enumerate((DATA / fn).open()):
+            r = json.loads(l)
+            v = r.get("verdict") in ("win", "pass") or \
+                (r.get("reason") or "").startswith("speedup")
+            truth[(tag, i)] = v
+            strict[(tag, i)] = _band(r) == "FAST"
+    return truth, strict
+
+
+def score_mega(name: str) -> dict:
+    arm = json.loads((OUT / f"{name}.json").read_text())
+    resp = "\n".join(p["response"] or "" for p in arm["prompts"])
+    truth, strict_t = mega_truth()
+    pred = {}
+    for m in MEGA_LINE.finditer(resp):
+        idx = int(m.group(2))
+        if idx <= 239:
+            pred[(m.group(1), idx)] = m.group(3).upper() == "PASS"
+    per_gen = {}
+    for tag in GEN_FILES:
+        scored = [(truth[(tag, i)], pred[(tag, i)]) for i in range(240)
+                  if (tag, i) in pred]
+        if scored:
+            acc = sum(t == p for t, p in scored) / len(scored)
+            per_gen[tag] = {"n": len(scored), "accuracy": round(acc, 4),
+                            "truth_pass": sum(t for t, _ in scored),
+                            "pred_pass": sum(p for _, p in scored)}
+    all_sc = [(truth[k], v) for k, v in pred.items() if k in truth]
+    strict_sc = [(strict_t[k], v) for k, v in pred.items() if k in strict_t]
+    usage = [p.get("usage") or {} for p in arm["prompts"]]
+    totals = {m.group(1): int(m.group(2)) for m in MEGA_TOTAL.finditer(resp)}
+    return {
+        "arm": name,
+        "predicted_runs": len(pred),
+        "scored": len(all_sc),
+        "accuracy": round(sum(t == p for t, p in all_sc) / len(all_sc), 4) if all_sc else 0.0,
+        "accuracy_strict": round(sum(t == p for t, p in strict_sc) / len(strict_sc), 4) if strict_sc else 0.0,
+        "per_generation": per_gen,
+        "model_totals": totals,
+        "pred_pass_count": sum(pred.values()),
+        "predicted_total": None,
+        "input_tokens": sum(u.get("input_tokens", 0) for u in usage),
+    }
+
 
 def band_predictions(text: str) -> dict[int, str]:
     out = {}
@@ -149,11 +207,18 @@ def main():
         rb = score_bands("bands")
         if rb["scored"]:
             rows.append(rb)
+    mf = OUT / "mega.json"
+    if mf.exists():
+        rm = score_mega("mega")
+        if rm["scored"]:
+            rows.append(rm)
     table = json.dumps({"actual_total": KEY["total"], "base": KEY["base"],
                         "strict_total": STRICT_TOTAL, "arms": rows}, indent=1)
     (OUT / "scores.json").write_text(table)
     for r in rows:
-        if r['arm'] == 'bands':
+        if r['arm'] == 'mega':
+            print(f"{r['arm']:7s} acc={r['accuracy']:<6} scored={r['scored']:3d} per-gen={r['per_generation']} in_tok={r['input_tokens']}")
+        elif r['arm'] == 'bands':
             print(f"{r['arm']:7s} band_acc={r['band_accuracy']:<6} scored={r['scored']:3d} "
                   f"fastP={r['fast_precision']} fastR={r['fast_recall']} in_tok={r['input_tokens']}")
             print('        truth:', r['band_truth'], '| confusion:', r['band_confusion'])

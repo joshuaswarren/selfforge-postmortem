@@ -20,6 +20,7 @@ Six arms, one variable each (`scripts/pack_generation.py`,
 | `leakfree` | code + errors + raw cand/bench times, **speed-verdict text stripped** | 27,850 | deterministic threshold audit from raw measurements |
 | `blind` | **code only** — no compiler output, no timing | 17,639 | pure inference from source |
 | `bands` | code + errors, no timing, no verdicts — asks for a **4-class speedup band** per run | 22,440 | real prediction (speed is not in the prompt) |
+| `mega` | **all four generations in one call** — 960 runs, code + errors | 99,246 | long-context fidelity at 4x scale |
 | `small` | 5 probe runs | 1,411 | context-starved baseline |
 | `rag` | same 5 probes + labeled same-family neighbors | 1,726 | retrieval baseline |
 
@@ -89,6 +90,20 @@ band accuracy **0.546** (vs 0.404 always-MID), with a clean split:
   label leaks mattered at all. Confusion matrix in
   `results/scores.json`.
 
+## Arm F: 960 runs in one context (mega)
+
+One call packs all four generations (Gen-3.2, g33, g331, g34 — 960 runs,
+99,246 input / 25,874 output tokens, same scrubbed render as `bands`).
+Savant returned per-run calls for all 960 plus per-generation totals.
+
+**960/960 per-run calls match the correctness-gate truth exactly, and all
+four generation totals are exact** (189 / 166 / 176 / 182). Same disclosure as `leakfree`:
+"ran clean" still marks correctness in the prompt, so this measures
+faithful long-context reading — but it is a hard scale result: at ~100K
+input tokens, zero drift on 960 keyed rows and four arithmetic totals.
+Under the strict ≥1.5x rubric the same calls score 0.862 — the known
+correctness-vs-speed boundary, unchanged at scale.
+
 ## Track 2: actionable output — Savant failure taxonomy + verified rules
 
 TAX-NO-MATCH's own count was off by one — 190/50 —
@@ -126,7 +141,7 @@ bash demo/demo.sh                             # full end-to-end walkthrough
 
 `demo/demo.cast` is the recorded terminal session (asciinema v2 JSON).
 `--dry-run` never writes files. Total live spend across all six arms and
-the taxonomy call: **132,834 input + 119,547 output tokens ≈ $0.021 (SubQ lists subq-savant-1.4 free; even at $0.20/M output that is ≈$0.024)** —
+the taxonomy call: **254,520 input + 166,782 output tokens ≈ $0.033 (SubQ lists subq-savant-1.4 free; even at $0.20/M output that is ≈$0.033)** —
 usage logged verbatim in `results/*.json`.
 
 ## Provenance
