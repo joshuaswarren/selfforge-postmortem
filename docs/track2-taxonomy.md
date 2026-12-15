@@ -59,8 +59,8 @@ The retry with a larger output budget returned a real Savant taxonomy
 wins, 113 speed-limited near-misses (fail on <1.5x but counted pass by the
 gate), 6 banned-delegation, 13 correctness, 31 execution. (Savant's own
 summary line counted 190/50 vs the true 189/51 - an off-by-one worth
-reporting honestly.) The actionable fraction: ~47% of all "fails" are
-near-miss speed cases, not broken code.
+reporting honestly.) The actionable fraction: ~47% of all runs (69% of the
+164 strict fails) are near-miss speed cases, not broken code.
 
 A prospective source-only classifier was added to `apply_rules.py`
 (`predict_source_only`): banned-delegation patterns

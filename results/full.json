@@ -19,5 +19,7 @@
    }
   }
  ],
- "total_est_input_tokens": 16683
+ "total_est_input_tokens": 16683,
+ "prompt_sha256": "4f896196ca0bb5fd35209524db8e8da3a6559544d9719e3bd7d86f9f5f5cfeb9",
+ "prompt_file": "packed/prompt_full_labelled.md"
 }

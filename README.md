@@ -17,7 +17,7 @@ Six arms, one variable each (`scripts/pack_generation.py`,
 |---|---|---:|---|
 | `full` | code + compiler/runtime output, all 240 runs | 24,665 | baseline long-context read |
 | `timing` | full **+ hardware timing receipts** | 31,931 | does measurable evidence change calls? |
-| `leakfree` | code + errors + raw cand/bench times, **gate-verdict text stripped** | 27,850 | real prediction from raw measurements |
+| `leakfree` | code + errors + raw cand/bench times, **speed-verdict text stripped** | 27,850 | deterministic threshold audit from raw measurements |
 | `blind` | **code only** — no compiler output, no timing | 17,639 | pure inference from source |
 | `small` | 5 probe runs | 1,411 | context-starved baseline |
 | `rag` | same 5 probes + labeled same-family neighbors | 1,726 | retrieval baseline |
@@ -37,12 +37,16 @@ legible in source; relative speed mostly is not (0.408 strict, below the
 0.683 always-FAIL baseline — predicting ≥1.5x from source is genuinely hard).
 
 **2. With raw measurements in context, Savant does exact threshold
-arithmetic at scale.** The `leakfree` arm strips the gate's verdict text
-("speedup X < required 1.5x") and shows only raw `cand_median_s` /
-`bench_median_s` receipts. Savant predicted PASS on exactly the 76 runs
-measured ≥1.5x — 240/240 per-run calls correct under the asked gate.
-That's prediction, not transcription: the verdict never appears in the
-prompt; the model computed ~240 ratios and applied the bar itself.
+arithmetic at scale — faithful rule application, not prediction.** The
+`leakfree` arm strips the gate's speed-verdict text
+("speedup X < required 1.5x") and shows raw `cand_median_s` /
+`bench_median_s` receipts. Disclosure: the *correctness* verdict is
+still visible in the prompt ("ran clean" vs "output mismatch"), so
+strict pass reduces to 'ran clean AND bench/cand ≥ 1.5x' — a three-line
+no-model parser scores the same 76/240. Savant's calls agree with that
+parser on all 240 rows: deterministic threshold audit over 240 raw
+records, done correctly. `blind` remains the only arm where Savant
+predicts an outcome the prompt does not already encode.
 
 **3. Timing receipts alone changed nothing — verbatim.** The `timing` arm
 produced byte-identical predictions to `full`. By the time receipts arrive,
@@ -63,11 +67,7 @@ of error, counting 190/50 vs the truth 189/51.
 
 ## Track 2: actionable output — Savant failure taxonomy + verified rules
 
-One call distilled the corpus into a failure taxonomy
-(`results/taxonomy.json`): 76 clean wins, **113 speed-limited near-misses**
-(fail on <1.5x but counted in the gate score — the single biggest
-actionable category: near-miss perf, not broken code), 6 banned-delegation,
-13 correctness, 31 execution. (Savant's own count was off by one — 190/50 —
+TAX-NO-MATCH's own count was off by one — 190/50 —
 an honest finding in itself.)
 
 From the taxonomy's banned-delegation family we built a 6-pattern
@@ -83,7 +83,7 @@ labels) and measured it on Gen-3.2 + three held-out generations:
 
 The margins are small and honestly bounded: significant on two of three
 held-out generations, null on g33, in-sample on Gen-3.2. The durable value
-is the taxonomy (47% of Gen-3.2 "fails" are near-miss speed cases) plus a
+is the taxonomy (113 near-misses = 47% of all runs, 69% of strict fails) plus a
 transparent pre-gate filter — not a magic classifier. Full analysis and
 limits: [docs/track2-taxonomy.md](docs/track2-taxonomy.md).
 
@@ -102,8 +102,18 @@ bash demo/demo.sh                             # full end-to-end walkthrough
 
 `demo/demo.cast` is the recorded terminal session (asciinema v2 JSON).
 `--dry-run` never writes files. Total live spend across all six arms and
-the taxonomy call: **~106K input + ~106K output tokens ≈ $0.021** —
+the taxonomy call: **132,834 input + 119,547 output tokens ≈ $0.021 (SubQ lists subq-savant-1.4 free; even at $0.20/M output that is ≈$0.024)** —
 usage logged verbatim in `results/*.json`.
+
+## Provenance
+
+Each `results/*.json` records `prompt_sha256` and `prompt_file` for the
+exact artifact that produced it. `packed/prompt_full_labelled.md` is the
+original 66,734-char labelled prompt behind `results/full.json` (the
+disclosed transcription exhibit); `packed/prompt_full.md` is the scrubbed
+leak-free template. `packed/prompt_code_timing.md` is unchanged and also
+labelled by design (the timing exhibit). The taxonomy call's prompt is
+built in memory by `pack_taxonomy.build_prompt()`.
 
 ## Data provenance
 

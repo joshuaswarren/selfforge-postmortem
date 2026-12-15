@@ -20,5 +20,9 @@ jobs:
         run: |
           python3 scripts/run_savant.py --arm=full --dry-run
           git diff --exit-code results/ || (echo "dry-run mutated results" && exit 1)
+      - name: charts are byte-reproducible
+        run: |
+          python3 scripts/make_charts.py
+          git diff --exit-code docs/chart-arms.svg docs/chart-calibration.svg || (echo "charts drift" && exit 1)
       - name: demo runs end-to-end
         run: bash demo/demo.sh

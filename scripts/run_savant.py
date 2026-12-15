@@ -10,6 +10,7 @@ Usage:
 Outputs results/<arm>.json with {prompt_chars, response, usage}.
 """
 import json
+import hashlib
 import os
 import pathlib
 import sys
@@ -91,6 +92,10 @@ def run_arm(key: str | None, name: str, prompts: list[dict], dry_run: bool) -> d
             print(f"  {p['id']}: usage={json.dumps(u)}")
         results.append(entry)
     summary = {"arm": name, "prompts": results, "total_est_input_tokens": total_in_est}
+    src = prompt_files.get(name)
+    if src is not None:
+        summary["prompt_file"] = str(src)
+        summary["prompt_sha256"] = hashlib.sha256(src.read_bytes()).hexdigest()
     if dry_run:
         # Never overwrite committed live evidence on a dry run.
         print(f"arm {name}: DRY RUN - nothing written "
@@ -112,7 +117,18 @@ def main() -> None:
         print("SUBQ-KEY-WAITING")
         return
 
-    full_prompt = (PACKED / "prompt_full.md").read_text()
+    # The committed full/timing results were produced from the LABELLED
+    # prompts (gate verdict embedded) - the disclosed transcription
+    # exhibits. packed/prompt_full.md is the scrubbed leak-free template.
+    prompt_files = {
+        "full": PACKED / "prompt_full_labelled.md",
+        "timing": PACKED / "prompt_code_timing.md",
+        "blind": PACKED / "prompt_blind.md",
+        "leakfree": PACKED / "prompt_leakfree.md",
+        "small": PACKED / "prompts_small.json",
+        "rag": PACKED / "prompts_rag.json",
+    }
+    full_prompt = prompt_files["full"].read_text()
     arms: dict[str, list[dict]] = {}
     if which in ("timing",):
         tp = (PACKED / "prompt_code_timing.md").read_text()
