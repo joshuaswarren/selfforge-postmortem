@@ -13,7 +13,7 @@ jobs:
         run: |
           python3 scripts/pack_generation.py
           python3 scripts/pack_track1.py
-          python3 scripts/pack_track2_mega.py
+          python3 scripts/pack_mega.py
           python3 scripts/score.py
           python3 scripts/apply_rules.py
           python3 scripts/make_charts.py
