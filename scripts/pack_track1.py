@@ -88,6 +88,47 @@ def main():
     n_bytes = len((OUT / "prompt_blind.md").read_bytes())
     print(f"wrote {OUT / 'prompt_blind.md'} ({n_bytes} bytes)")
 
+    # Arm E (bands): code + compiler output (errors visible - like a
+    # human reviewer sees them), NO timing, NO correctness verdict
+    # rewording beyond what the compiler output itself says, NO speed
+    # verdict. Ask for a speedup BAND per run - a genuine multi-class
+    # prediction task the prompt cannot answer deterministically
+    # (the compiler text says whether it ran, never how fast).
+    def render_row_band(r, idx):
+        out = (r.get("reason") or "").strip()
+        # Keep compiler/runtime error text (real artifact), strip the
+        # gate's computed verdict lines entirely.
+        if out.lower().startswith("speedup"):
+            out = "ran clean (no compiler/runtime error)"
+        elif not out:
+            out = "ran clean (no compiler/runtime error)"
+        return (
+            f"--- run {idx} ({r['task_id']} | family {r['family']} | turn {r.get('turn', 1)})\n"
+            f"CODE:\n{r['source']}\n"
+            f"COMPILER/RUNTIME OUTPUT: {out}\n"
+        )
+
+    band_task = (
+        "TASK: For EVERY run above (240 total, keep this exact index order) "
+        "output one line 'N: BAND' where BAND is exactly one of FAST, MID, "
+        "SLOW, FAIL. FAST = the kernel is numerically correct AND measured "
+        "cand/bench speedup >= 1.5x. MID = correct AND speedup in [1.0, 1.5). "
+        "SLOW = correct AND speedup < 1.0. FAIL = did not execute or was "
+        "numerically incorrect. Then one final line 'TOTAL: <count of FAST>'."
+        " You are scored on band accuracy, not certainty: these are "
+        "estimates from code structure (memory layout, math intensity, "
+        "delegation patterns), so commit to a band for every run - a "
+        "deliberate guess is scored, an abstention scores zero."
+    )
+    (OUT / "prompt_bands.md").write_text(
+        "You are grading a code-generation batch: 240 CUDA-kernel candidates "
+        "(15 op families x 16 tasks) from SelfForge-35B Gen-3.2.\n\n"
+        + "".join(render_row_band(r, r["_idx"]) for r in g32)
+        + "\n" + band_task + "\n"
+    )
+    n_bytes = len((OUT / "prompt_bands.md").read_bytes())
+    print(f"wrote {OUT / 'prompt_bands.md'} ({n_bytes} bytes)")
+
     # Arm D (leakfree): the honest fix for prompt_full's label leak.
     # `reason` strings like "speedup 1.479x < required 1.5x vs bench
     # (0.002936s vs 0.004344s)" embed the gate's VERDICT. This arm keeps

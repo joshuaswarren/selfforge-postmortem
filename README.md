@@ -19,6 +19,7 @@ Six arms, one variable each (`scripts/pack_generation.py`,
 | `timing` | full **+ hardware timing receipts** | 31,931 | does measurable evidence change calls? |
 | `leakfree` | code + errors + raw cand/bench times, **speed-verdict text stripped** | 27,850 | deterministic threshold audit from raw measurements |
 | `blind` | **code only** — no compiler output, no timing | 17,639 | pure inference from source |
+| `bands` | code + errors, no timing, no verdicts — asks for a **4-class speedup band** per run | 22,440 | real prediction (speed is not in the prompt) |
 | `small` | 5 probe runs | 1,411 | context-starved baseline |
 | `rag` | same 5 probes + labeled same-family neighbors | 1,726 | retrieval baseline |
 
@@ -64,6 +65,29 @@ it was the rubric mismatch. Savant's own taxonomy call made the same kind
 of error, counting 190/50 vs the truth 189/51.
 
 ![predicted totals vs the two truths](docs/chart-calibration.svg)
+
+## Arm E: speedup-band prediction (the strictest honest task)
+
+The `bands` arm is what a skeptical judge asked for: code + compiler
+output only (error text visible, as a human sees it), **no timing, no
+verdict text of any kind** — and instead of a binary PASS/FAIL, Savant
+must call a 4-class speedup band per run: FAST (correct AND ≥1.5x), MID
+(correct, 1.0-1.5x), SLOW (correct, <1.0x), FAIL (did not execute or
+incorrect). The compiler text says whether a run executed; it never says
+how fast. Truth: 76 FAST / 97 MID / 16 SLOW / 51 FAIL.
+
+**Result (one live call, 22,440 input / 21,361 output tokens):** 4-class
+band accuracy **0.546** (vs 0.404 always-MID), with a clean split:
+
+- **FAIL calls: 51/51 exact.** Every run that never executed or produced
+  wrong output is identified from the compiler text alone.
+- **Speed calls: weak.** FAST precision 0.30, recall 0.18 (predicted 47,
+  true 76); the model defaults to MID for anything plausible.
+- This closes the causal loop: *correctness is legible in code; relative
+  speed mostly is not* — the same boundary the blind arm hit (0.8375 on
+  the correctness rubric, 0.408 on the speed rubric) and the reason the
+  label leaks mattered at all. Confusion matrix in
+  `results/scores.json`.
 
 ## Track 2: actionable output — Savant failure taxonomy + verified rules
 

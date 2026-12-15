@@ -36,10 +36,13 @@ labelled = {"full", "timing"}  # prompts embedded the gate verdict
 
 # --- chart 1: per-run accuracy, both rubrics -------------------------------
 fig, ax = plt.subplots(figsize=(8.4, 4.4))
-xs = np.arange(len(arms))
+bar_arms = [a for a in arms if a.get("accuracy") is not None]  # bands is 4-class, shown in chart 2 only
+xs = np.arange(len(bar_arms))
 w = 0.38
-loose = [a["accuracy"] for a in arms]
-strict = [a.get("accuracy_strict", a["accuracy"]) for a in arms]
+arms_bak = arms
+arms = bar_arms
+loose = [a["accuracy"] if a["accuracy"] is not None else a.get("band_accuracy", 0) for a in arms]
+strict = [a.get("accuracy_strict") if a.get("accuracy_strict") is not None else a.get("band_accuracy", 0) for a in arms]
 for i, a in enumerate(arms):
     hatch = "//" if a["arm"] in labelled else ""
     ax.bar(i - w / 2, a["accuracy"], w, color=BLUE, hatch=hatch,
@@ -57,6 +60,7 @@ ax.axhline(0.6833, color=VERMILION, lw=1, ls="--", label="always-FAIL (strict) =
 ax.set_xticks(xs)
 ax.set_xticklabels([labels.get(str(a["arm"]), str(a["arm"])) for a in arms], fontsize=8)
 ax.set_ylim(0, 1.28)
+arms = arms_bak
 ax.set_ylabel("per-run accuracy")
 ax.set_title("Savant per-run accuracy, scored under both rubrics")
 handles, lbls = ax.get_legend_handles_labels()

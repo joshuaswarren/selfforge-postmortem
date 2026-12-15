@@ -68,6 +68,37 @@
    "pred_pass_count": 1,
    "actual_total": 189,
    "input_tokens": 1726
+  },
+  {
+   "arm": "bands",
+   "predicted_runs": 240,
+   "scored": 240,
+   "band_accuracy": 0.5458,
+   "band_confusion": {
+    "FAIL->FAIL": 51,
+    "FAST->MID": 43,
+    "MID->MID": 63,
+    "SLOW->MID": 6,
+    "MID->FAST": 26,
+    "SLOW->FAST": 7,
+    "FAST->FAST": 14,
+    "FAST->SLOW": 19,
+    "SLOW->SLOW": 3,
+    "MID->SLOW": 8
+   },
+   "band_truth": {
+    "FAST": 76,
+    "MID": 97,
+    "SLOW": 16,
+    "FAIL": 51
+   },
+   "fast_precision": 0.2979,
+   "fast_recall": 0.1842,
+   "accuracy": null,
+   "accuracy_strict": null,
+   "pred_pass_count": 14,
+   "predicted_total": 14,
+   "input_tokens": 22440
   }
  ]
 }

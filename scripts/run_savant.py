@@ -92,7 +92,7 @@ def run_arm(key: str | None, name: str, prompts: list[dict], dry_run: bool) -> d
             print(f"  {p['id']}: usage={json.dumps(u)}")
         results.append(entry)
     summary = {"arm": name, "prompts": results, "total_est_input_tokens": total_in_est}
-    src = prompt_files.get(name)
+    src = PROMPT_FILES.get(name)
     if src is not None:
         summary["prompt_file"] = str(src)
         summary["prompt_sha256"] = hashlib.sha256(src.read_bytes()).hexdigest()
@@ -104,6 +104,20 @@ def run_arm(key: str | None, name: str, prompts: list[dict], dry_run: bool) -> d
         (OUT / f"{name}.json").write_text(json.dumps(summary, indent=1))
         print(f"arm {name}: est_input_tokens~{total_in_est} -> results/{name}.json")
     return summary
+
+
+# The committed full/timing results were produced from the LABELLED
+# prompts (gate verdict embedded) - the disclosed transcription
+# exhibits. packed/prompt_full.md is the scrubbed leak-free template.
+PROMPT_FILES = {
+    "full": PACKED / "prompt_full_labelled.md",
+    "timing": PACKED / "prompt_code_timing.md",
+    "bands": PACKED / "prompt_bands.md",
+    "blind": PACKED / "prompt_blind.md",
+    "leakfree": PACKED / "prompt_leakfree.md",
+    "small": PACKED / "prompts_small.json",
+    "rag": PACKED / "prompts_rag.json",
+}
 
 
 def main() -> None:
@@ -125,6 +139,7 @@ def main() -> None:
         "timing": PACKED / "prompt_code_timing.md",
         "blind": PACKED / "prompt_blind.md",
         "leakfree": PACKED / "prompt_leakfree.md",
+        "bands": PACKED / "prompt_bands.md",
         "small": PACKED / "prompts_small.json",
         "rag": PACKED / "prompts_rag.json",
     }
@@ -136,6 +151,9 @@ def main() -> None:
     if which in ("blind",):
         bp = (PACKED / "prompt_blind.md").read_text()
         arms["blind"] = [{"id": "ALL", "context": bp, "context_chars": len(bp), "question": ""}]
+    if which in ("bands",):
+        zp = PROMPT_FILES["bands"].read_text()
+        arms["bands"] = [{"id": "ALL", "context": zp, "context_chars": len(zp), "question": ""}]
     if which in ("leakfree",):
         lp = (PACKED / "prompt_leakfree.md").read_text()
         arms["leakfree"] = [{"id": "ALL", "context": lp, "context_chars": len(lp), "question": ""}]

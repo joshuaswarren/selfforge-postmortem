@@ -9,7 +9,7 @@ echo '$ python3 scripts/pack_generation.py && python3 scripts/pack_track1.py'
 python3 scripts/pack_generation.py
 python3 scripts/pack_track1.py
 echo
-echo '# Arms: full (code+errors) / timing / blind (code only) / leakfree (scrubbed verdicts+raw times) / small / rag'
+echo '# Arms: full (code+errors) / timing / blind (code only) / leakfree (scrubbed verdicts+raw times) / bands (4-class speed prediction) / small / rag'
 echo '# Live runs recorded under results/ (usage logged verbatim). To redo:'
 echo '#   python3 scripts/run_savant.py --arm=all --arm=timing  (key in ~/.config/subq/env)'
 echo

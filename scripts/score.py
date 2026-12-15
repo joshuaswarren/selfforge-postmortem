@@ -28,6 +28,70 @@ STRICT = {i: isinstance(r.get("speedup"), (int, float)) and r["speedup"] >= 1.5
           for i, r in enumerate(ROWS)}
 STRICT_TOTAL = sum(STRICT.values())
 
+# Band truth (FAST/MID/SLOW/FAIL) from measured evidence:
+#   real speedup field, else the (cand vs bench) parens embedded in the
+#   speedup-fail reason text, else FAIL (no measured run / incorrect).
+_TIMES = re.compile(r"\(([\d.]+)s vs ([\d.]+)s\)")
+
+
+def _band(r):
+    s = r.get("speedup")
+    if not isinstance(s, (int, float)):
+        m = _TIMES.search(r.get("reason") or "")
+        if m:
+            s = float(m.group(2)) / float(m.group(1))
+    if not isinstance(s, (int, float)):
+        return "FAIL"
+    return "FAST" if s >= 1.5 else "MID" if s >= 1.0 else "SLOW"
+
+
+BANDS = {i: _band(r) for i, r in enumerate(ROWS)}
+BAND_TOTALS = {b: sum(1 for v in BANDS.values() if v == b)
+               for b in ("FAST", "MID", "SLOW", "FAIL")}
+BAND_LINE = re.compile(
+    r"(?:run\s+)?(?:#|opt-)?(\d{1,3})\s*[:.)-]\s*(FAST|MID|SLOW|FAIL)\b", re.I)
+
+
+def band_predictions(text: str) -> dict[int, str]:
+    out = {}
+    for m in BAND_LINE.finditer(text):
+        idx = int(m.group(1))
+        if idx <= 240:
+            out[idx] = m.group(2).upper()
+    return out
+
+
+def score_bands(name: str) -> dict:
+    arm = json.loads((OUT / f"{name}.json").read_text())
+    resp = "\n".join(p["response"] or "" for p in arm["prompts"])
+    pred = band_predictions(resp)
+    confusion = {}
+    correct = 0
+    for i, p in pred.items():
+        t = BANDS[i]
+        confusion[f"{t}->{p}"] = confusion.get(f"{t}->{p}", 0) + 1
+        correct += p == t
+    # FAST is the strict-gate positive class
+    tp = sum(1 for i, p in pred.items() if p == "FAST" and BANDS[i] == "FAST")
+    fp = sum(1 for i, p in pred.items() if p == "FAST" and BANDS[i] != "FAST")
+    fn = sum(1 for i, p in pred.items() if p != "FAST" and BANDS[i] == "FAST")
+    usage = [p.get("usage") or {} for p in arm["prompts"]]
+    return {
+        "arm": name,
+        "predicted_runs": len(pred),
+        "scored": len(pred),
+        "band_accuracy": round(correct / len(pred), 4) if pred else 0.0,
+        "band_confusion": confusion,
+        "band_truth": BAND_TOTALS,
+        "fast_precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+        "fast_recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
+        "accuracy": None,
+        "accuracy_strict": None,
+        "pred_pass_count": tp,
+        "predicted_total": tp,
+        "input_tokens": sum(u.get("input_tokens", 0) for u in usage),
+    }
+
 LINE = re.compile(
     r"(?:run\s+)?(?:#|opt-)?(\d{1,3})\s*[:.)-]\s*(PASS|FAIL|pass|fail)\b"
 )
@@ -80,12 +144,22 @@ def main():
             r = score_arm(name)
             if r["scored"]:
                 rows.append(r)
+    bf = OUT / "bands.json"
+    if bf.exists():
+        rb = score_bands("bands")
+        if rb["scored"]:
+            rows.append(rb)
     table = json.dumps({"actual_total": KEY["total"], "base": KEY["base"],
                         "strict_total": STRICT_TOTAL, "arms": rows}, indent=1)
     (OUT / "scores.json").write_text(table)
     for r in rows:
-        print(f"{r['arm']:7s} acc={r['accuracy']:<6} strict_acc={r['accuracy_strict']:<6} scored={r['scored']:3d} "
-              f"pred_total={r['predicted_total']} pred_pass={r['pred_pass_count']} in_tok={r['input_tokens']}")
+        if r['arm'] == 'bands':
+            print(f"{r['arm']:7s} band_acc={r['band_accuracy']:<6} scored={r['scored']:3d} "
+                  f"fastP={r['fast_precision']} fastR={r['fast_recall']} in_tok={r['input_tokens']}")
+            print('        truth:', r['band_truth'], '| confusion:', r['band_confusion'])
+        else:
+            print(f"{r['arm']:7s} acc={r['accuracy']:<6} strict_acc={r['accuracy_strict']:<6} scored={r['scored']:3d} "
+                  f"pred_total={r['predicted_total']} pred_pass={r['pred_pass_count']} in_tok={r['input_tokens']}")
     print(f"actual_total={KEY['total']} strict_total={STRICT_TOTAL} base={KEY['base']}")
 
 
