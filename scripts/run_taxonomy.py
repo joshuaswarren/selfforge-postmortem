@@ -23,7 +23,7 @@ def main():
                 if line.strip().startswith("SUBQ_API_KEY=")), None)
     if not key:
         raise SystemExit("SUBQ_API_KEY missing")
-    body = {"model": "subq-savant-1.4", "input": prompt_text, "max_output_tokens": 5000}
+    body = {"model": "subq-savant-1.4", "input": prompt_text, "max_output_tokens": 40000}
     req = urllib.request.Request(URL, data=json.dumps(body).encode(),
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=1200) as response:

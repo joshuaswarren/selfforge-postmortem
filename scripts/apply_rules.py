@@ -28,6 +28,25 @@ def predict(row):
     return True
 
 
+# Prospective source-only rules (pre-gate: no `reason`, no timing).
+# Derived from the Savant taxonomy's banned-delegation family:
+# torch.cat / torch.stack / F.pad / `@`-operator matmul / .matmul().
+# Everything unmatched predicts pass (the observed base rate is ~79%).
+BANNED_PATTERNS = ("torch.cat", "torch.stack", "torch.pad", "F.pad",
+                   ".matmul(", "torch.bmm", "torch.einsum")
+
+
+def predict_source_only(row):
+    src = row.get("source") or ""
+    if any(p in src for p in BANNED_PATTERNS):
+        return False
+    # bare `a @ b` between tensors counts as a matmul delegation
+    import re
+    if re.search(r"[a-zA-Z_)\]]\s*@\s*[a-zA-Z_(]", src):
+        return False
+    return True
+
+
 def metrics(labels, predictions):
     tp = sum(y and p for y, p in zip(labels, predictions))
     fp = sum((not y) and p for y, p in zip(labels, predictions))
@@ -47,8 +66,10 @@ def evaluate():
         labels, preds = [x[0] for x in known], [x[1] for x in known]
         positives = sum(labels)
         majority = positives >= len(labels) - positives
+        source_preds = [predict_source_only(r) for r in rows if gate_label(r) is not None]
         output["generations"][generation] = {"rows": len(rows), "excluded_unknown_labels": len(rows) - len(labels),
             "rules": metrics(labels, preds), "majority_baseline": metrics(labels, [majority] * len(labels)),
+            "source_only_rules": metrics(labels, source_preds),
             "gate_passes": positives, "gate_fails": len(labels) - positives}
     return output
 
@@ -58,7 +79,7 @@ def main():
     (ROOT / "results" / "rules_eval.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"{'generation':<12} {'method':<18} {'precision':>10} {'recall':>10} {'accuracy':>10}")
     for gen, methods in result["generations"].items():
-        for name, m in (("rules", methods["rules"]), ("majority", methods["majority_baseline"])):
+        for name, m in (("rules", methods["rules"]), ("source_only", methods["source_only_rules"]), ("majority", methods["majority_baseline"])):
             print(f"{gen:<12} {name:<18} {m['precision']:>10.3f} {m['recall']:>10.3f} {m['accuracy']:>10.3f}")
 
 

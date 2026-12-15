@@ -26,6 +26,16 @@
         "true_negative": 0,
         "false_negative": 0
       },
+      "source_only_rules": {
+        "n": 240,
+        "precision": 0.8042553191489362,
+        "recall": 1.0,
+        "accuracy": 0.8083333333333333,
+        "true_positive": 189,
+        "false_positive": 46,
+        "true_negative": 5,
+        "false_negative": 0
+      },
       "gate_passes": 189,
       "gate_fails": 51
     },
@@ -51,6 +61,16 @@
         "false_positive": 74,
         "true_negative": 0,
         "false_negative": 0
+      },
+      "source_only_rules": {
+        "n": 240,
+        "precision": 0.6962025316455697,
+        "recall": 0.9939759036144579,
+        "accuracy": 0.6958333333333333,
+        "true_positive": 165,
+        "false_positive": 72,
+        "true_negative": 2,
+        "false_negative": 1
       },
       "gate_passes": 166,
       "gate_fails": 74
@@ -78,6 +98,16 @@
         "true_negative": 0,
         "false_negative": 0
       },
+      "source_only_rules": {
+        "n": 239,
+        "precision": 0.7619047619047619,
+        "recall": 1.0,
+        "accuracy": 0.7698744769874477,
+        "true_positive": 176,
+        "false_positive": 55,
+        "true_negative": 8,
+        "false_negative": 0
+      },
       "gate_passes": 176,
       "gate_fails": 63
     },
@@ -102,6 +132,16 @@
         "true_positive": 182,
         "false_positive": 55,
         "true_negative": 0,
+        "false_negative": 0
+      },
+      "source_only_rules": {
+        "n": 237,
+        "precision": 0.7913043478260869,
+        "recall": 1.0,
+        "accuracy": 0.7974683544303798,
+        "true_positive": 182,
+        "false_positive": 48,
+        "true_negative": 7,
         "false_negative": 0
       },
       "gate_passes": 182,
