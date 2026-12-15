@@ -16,7 +16,8 @@
      "reasoning_tokens": 20364
     },
     "total_tokens": 43801
-   }
+   },
+   "prompt_file": "packed/prompt_bands.md"
   }
  ],
  "total_est_input_tokens": 15997,

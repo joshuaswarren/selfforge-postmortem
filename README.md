@@ -19,7 +19,7 @@ Six arms, one variable each (`scripts/pack_generation.py`,
 | `timing` | full **+ hardware timing receipts** | 31,931 | does measurable evidence change calls? |
 | `leakfree` | code + errors + raw cand/bench times, **speed-verdict text stripped** | 27,850 | deterministic threshold audit from raw measurements |
 | `blind` | **code only** — no compiler output, no timing | 17,639 | pure inference from source |
-| `bands` | code + errors, no timing, no verdicts — asks for a **4-class speedup band** per run | 22,440 | real prediction (speed is not in the prompt) |
+| `bands` | code + errors, no timing, no verdicts — asks for a **4-class speedup band** per run | 22,440 | FAIL transcribed off the error line; speed band predicted on clean runs only |
 | `mega` | **all four generations in one call** — 960 runs, code + errors | 99,246 | long-context fidelity at 4x scale |
 | `small` | 5 probe runs | 1,411 | context-starved baseline |
 | `rag` | same 5 probes + labeled same-family neighbors | 1,726 | retrieval baseline |
@@ -78,16 +78,19 @@ incorrect). The compiler text says whether a run executed; it never says
 how fast. Truth: 76 FAST / 97 MID / 16 SLOW / 51 FAIL.
 
 **Result (one live call, 22,440 input / 21,361 output tokens):** 4-class
-band accuracy **0.546** (vs 0.404 always-MID), with a clean split:
+band accuracy **0.546** — below the fair no-model baseline 0.617
+("FAIL when an error is shown, else MID") — with a clean split:
 
-- **FAIL calls: 51/51 exact.** Every run that never executed or produced
-  wrong output is identified from the compiler text alone.
-- **Speed calls: weak.** FAST precision 0.30, recall 0.18 (predicted 47,
-  true 76); the model defaults to MID for anything plausible.
-- This closes the causal loop: *correctness is legible in code; relative
-  speed mostly is not* — the same boundary the blind arm hit (0.8375 on
-  the correctness rubric, 0.408 on the speed rubric) and the reason the
-  label leaks mattered at all. Confusion matrix in
+- **FAIL calls: 51/51 exact.** This is transcription, not prediction:
+  the error line says which runs failed; Savant reads it perfectly.
+- **Speed prediction on the 189 clean runs: 0.423** — *worse* than the
+  0.513 majority baseline (always-MID on clean runs). FAST precision
+  **0.30**, below the FAST base rate 0.40 (predicted 47, true 76); the
+  model defaults to MID for anything plausible.
+- The plain result: *correctness is legible in code (given the error
+  line); relative speed is not* — the same boundary the blind arm hit
+  (0.8375 on the correctness rubric, 0.408 on the speed rubric) and the
+  reason the label leaks mattered at all. Confusion matrix in
   `results/scores.json`.
 
 ## Arm F: 960 runs in one context (mega)
@@ -141,7 +144,7 @@ bash demo/demo.sh                             # full end-to-end walkthrough
 
 `demo/demo.cast` is the recorded terminal session (asciinema v2 JSON).
 `--dry-run` never writes files. Total live spend across all six arms and
-the taxonomy call: **254,520 input + 166,782 output tokens ≈ $0.033 (SubQ lists subq-savant-1.4 free; even at $0.20/M output that is ≈$0.033)** —
+the taxonomy call: **226,908 input + 145,241 output = 372,149 tokens across all 8 live arms. SubQ lists subq-savant-1.4 as free ($0 at list price; ≤$0.03 even at a $0.20/M-token upper bound)** —
 usage logged verbatim in `results/*.json`.
 
 ## Provenance
@@ -150,8 +153,9 @@ Each `results/*.json` records `prompt_sha256` and `prompt_file` for the
 exact artifact that produced it. `packed/prompt_full_labelled.md` is the
 original 66,734-char labelled prompt behind `results/full.json` (the
 disclosed transcription exhibit); `packed/prompt_full.md` is the scrubbed
-leak-free template. `packed/prompt_code_timing.md` is unchanged and also
-labelled by design (the timing exhibit). The taxonomy call's prompt is
+leak-free template. `packed/prompt_code_timing.md` is also labelled
+by design (it is the timing exhibit `results/timing.json` was made
+from). The taxonomy call's prompt is
 built in memory by `pack_taxonomy.build_prompt()`.
 
 ## Data provenance

@@ -133,20 +133,31 @@ def score_bands(name: str) -> dict:
     tp = sum(1 for i, p in pred.items() if p == "FAST" and BANDS[i] == "FAST")
     fp = sum(1 for i, p in pred.items() if p == "FAST" and BANDS[i] != "FAST")
     fn = sum(1 for i, p in pred.items() if p != "FAST" and BANDS[i] == "FAST")
+    fast_calls = tp + fp
+    # The predictive subset: the 189 clean runs (FAIL rows are read off the
+    # error line, not predicted).
+    clean = [i for i in range(240) if BANDS[i] != "FAIL"]
+    clean_correct = sum(1 for i in clean if pred.get(i) == BANDS[i])
+    clean_majority = max(
+        sum(1 for i in clean if BANDS[i] == b) for b in ("FAST", "MID", "SLOW"))
     usage = [p.get("usage") or {} for p in arm["prompts"]]
     return {
         "arm": name,
         "predicted_runs": len(pred),
         "scored": len(pred),
         "band_accuracy": round(correct / len(pred), 4) if pred else 0.0,
+        "band_accuracy_clean": round(clean_correct / len(clean), 4),
+        "band_majority_clean": round(clean_majority / len(clean), 4),
         "band_confusion": confusion,
         "band_truth": BAND_TOTALS,
-        "fast_precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+        "fast_precision": round(tp / fast_calls, 4) if fast_calls else 0.0,
+        "fast_base_clean": round(
+            sum(1 for i in clean if BANDS[i] == "FAST") / len(clean), 4),
         "fast_recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
         "accuracy": None,
         "accuracy_strict": None,
-        "pred_pass_count": tp,
-        "predicted_total": tp,
+        "pred_pass_count": fast_calls,
+        "predicted_total": fast_calls,
         "input_tokens": sum(u.get("input_tokens", 0) for u in usage),
     }
 

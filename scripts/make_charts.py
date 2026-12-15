@@ -65,7 +65,8 @@ ax.set_ylabel("per-run accuracy")
 ax.set_title("Savant per-run accuracy, scored under both rubrics")
 handles, lbls = ax.get_legend_handles_labels()
 handles.append(labelled_patch)
-ax.legend(handles=handles, fontsize=7, loc="upper left", ncol=1)
+ax.legend(handles=handles, fontsize=7,
+          loc="upper left", bbox_to_anchor=(1.01, 1.0))
 fig.tight_layout()
 fig.savefig(OUT / "chart-arms.svg", metadata={"Date": None})
 plt.close(fig)
@@ -82,15 +83,17 @@ ax.axhline(scores["strict_total"], color=GREEN, lw=2, ls="-.",
            label=f"asked-gate truth = {scores['strict_total']} (correct AND >=1.5x)")
 ax.axhline(scores["base"], color=GREY, lw=1, ls=":",
            label=f"prev-gen score = {scores['base']}")
-for x, p in zip(xs, preds):
-    ax.annotate(str(p), (x, p), textcoords="offset points", xytext=(0, -14),
-                ha="center", fontsize=10, color="white", fontweight="bold")
+for x, a, p in zip(xs, ctx, preds):
+    # bands' number counts FAST-class calls, not gate passes - label it.
+    note = f"{p} FAST calls" if a["arm"] == "bands" else str(p)
+    ax.annotate(note, (x, p), textcoords="offset points", xytext=(0, -14),
+                ha="center", fontsize=9, color="white", fontweight="bold")
 ax.set_xticks(xs)
 ax.set_xticklabels([labels.get(str(a["arm"]), str(a["arm"])) for a in ctx], fontsize=8)
 ax.set_ylim(0, 260)
-ax.set_ylabel("predicted gate passes / 240")
+ax.set_ylabel("predicted count / 240 (FAST calls for bands)")
 ax.set_title("Predicted totals vs the two ground truths")
-ax.legend(fontsize=8)
+ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8)
 fig.tight_layout()
 fig.savefig(OUT / "chart-calibration.svg", metadata={"Date": None})
 plt.close(fig)
