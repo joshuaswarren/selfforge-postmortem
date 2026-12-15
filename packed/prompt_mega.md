@@ -4809,7 +4809,7 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run g331-171 (opt-040 | family rope | turn 1)
 CODE:
 (no source emitted - generation produced no kernel)
-COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
+COMPILER/RUNTIME OUTPUT: no kernel emitted - nothing ran
 --- run g331-172 (opt-044 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y):
@@ -6527,11 +6527,11 @@ COMPILER/RUNTIME OUTPUT: RuntimeError: The size of tensor a (128) must match the
 --- run g34-147 (opt-037 | family rope | turn 1)
 CODE:
 (no source emitted - generation produced no kernel)
-COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
+COMPILER/RUNTIME OUTPUT: no kernel emitted - nothing ran
 --- run g34-148 (opt-037 | family rope | turn 1)
 CODE:
 (no source emitted - generation produced no kernel)
-COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
+COMPILER/RUNTIME OUTPUT: no kernel emitted - nothing ran
 --- run g34-149 (opt-038 | family rope | turn 1)
 CODE:
 def forward(q, t):
@@ -6648,7 +6648,7 @@ COMPILER/RUNTIME OUTPUT: uniform: output mismatch
 --- run g34-156 (opt-039 | family rope | turn 1)
 CODE:
 (no source emitted - generation produced no kernel)
-COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
+COMPILER/RUNTIME OUTPUT: no kernel emitted - nothing ran
 --- run g34-157 (opt-040 | family rope | turn 1)
 CODE:
 def forward(q, t):

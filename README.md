@@ -109,6 +109,16 @@ input tokens, zero drift on 960 keyed rows and four arithmetic totals.
 Under the strict ≥1.5x rubric the same calls score 0.862 — the known
 correctness-vs-speed boundary, unchanged at scale.
 
+Robustness disclosure: 4 of the 960 rows (g331-171, g34-147, g34-148,
+g34-156) emitted **no kernel at all** — verdict and reason null, source
+empty. The prompt that produced `results/mega.json` rendered these as
+"ran clean" (a renderer bug; `results/mega.json`'s prompt is preserved
+as `packed/prompt_mega_orig.md` for provenance). Savant still called
+all 4 FAIL — from the "(no source emitted)" code line alone — the
+correct call, since nothing ran. The renderer now emits "no kernel
+emitted - nothing ran" for these rows (`scripts/pack_mega.py`); a
+fresh pack produces the corrected `packed/prompt_mega.md`.
+
 ## Track 2: actionable output — Savant failure taxonomy + verified rules
 
 TAX-NO-MATCH's own count was off by one — 190/50 —
@@ -147,8 +157,8 @@ bash demo/demo.sh                             # full end-to-end walkthrough
 ```
 
 `demo/demo.cast` is the recorded terminal session (asciinema v2 JSON).
-`--dry-run` never writes files. Total live spend across all six arms and
-the taxonomy call: **226,908 input + 145,241 output = 372,149 tokens across all 8 live arms. SubQ lists subq-savant-1.4 as free ($0 at list price; ≤$0.03 even at a $0.20/M-token upper bound)** —
+`--dry-run` never writes files. Total live spend **across all 8 live
+arms and the taxonomy call**: **226,908 input + 145,241 output = 372,149 tokens. SubQ lists subq-savant-1.4 as free ($0 at list price; ≤$0.03 even at a $0.20/M-token upper bound)** —
 usage logged verbatim in `results/*.json`.
 
 ## Provenance

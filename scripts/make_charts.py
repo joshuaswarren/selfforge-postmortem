@@ -31,7 +31,8 @@ BLUE, ORANGE, GREEN, VERMILION, PURPLE, GREY = (
 
 labels = {"full": "full\n(code+errors;\nlabel in prompt)\nn=240", "timing": "full+timing\n(label in prompt)\nn=240",
           "blind": "blind\n(code only)\nn=240", "leakfree": "leak-free\n(code+errors+times)\nn=240",
-          "small": "small\nn=5", "rag": "rag\nn=5"}
+          "small": "small\nn=5", "rag": "rag\nn=5",
+          "mega": "mega\n(4 gens)\nn=960"}
 labelled = {"full", "timing"}  # prompts embedded the gate verdict
 
 # --- chart 1: per-run accuracy, both rubrics -------------------------------
@@ -58,11 +59,15 @@ for x, a in zip(xs + w / 2, strict):
 ax.axhline(0.7875, color=GREY, lw=1, ls=":", label="always-PASS (loose) = 0.788")
 ax.axhline(0.6833, color=VERMILION, lw=1, ls="--", label="always-FAIL (strict) = 0.683")
 ax.set_xticks(xs)
-ax.set_xticklabels([labels.get(str(a["arm"]), str(a["arm"])) for a in arms], fontsize=8)
+ax.set_xticklabels([labels.get(str(a["arm"]), str(a["arm"])) for a in arms], fontsize=7)
 ax.set_ylim(0, 1.28)
 arms = arms_bak
 ax.set_ylabel("per-run accuracy")
 ax.set_title("Savant per-run accuracy, scored under both rubrics")
+ax.text(0.99, 0.02, "baselines = Gen-3.2 rubrics; mega is scored vs its own"
+        " 713/960 truth (always-PASS = 0.743)",
+        transform=ax.transAxes, fontsize=7, ha="right", va="bottom",
+        color="#555555")
 handles, lbls = ax.get_legend_handles_labels()
 handles.append(labelled_patch)
 ax.legend(handles=handles, fontsize=7,
@@ -73,7 +78,7 @@ plt.close(fig)
 
 # --- chart 2: predicted totals vs the two truths ----------------------------
 fig, ax = plt.subplots(figsize=(8.4, 4.4))
-ctx = [a for a in arms if a["scored"] > 50]
+ctx = [a for a in arms if a["scored"] > 50 and a["arm"] != "mega"]
 xs = np.arange(len(ctx))
 preds = [a["pred_pass_count"] for a in ctx]
 ax.bar(xs, preds, 0.5, color=BLUE, label="Savant predicted")
@@ -85,14 +90,15 @@ ax.axhline(scores["base"], color=GREY, lw=1, ls=":",
            label=f"prev-gen score = {scores['base']}")
 for x, a, p in zip(xs, ctx, preds):
     # bands' number counts FAST-class calls, not gate passes - label it.
-    note = f"{p} FAST calls" if a["arm"] == "bands" else str(p)
+    note = f"{p} FAST" if a["arm"] == "bands" else str(p)
     ax.annotate(note, (x, p), textcoords="offset points", xytext=(0, -14),
                 ha="center", fontsize=9, color="white", fontweight="bold")
 ax.set_xticks(xs)
 ax.set_xticklabels([labels.get(str(a["arm"]), str(a["arm"])) for a in ctx], fontsize=8)
 ax.set_ylim(0, 260)
 ax.set_ylabel("predicted count / 240 (FAST calls for bands)")
-ax.set_title("Predicted totals vs the two ground truths")
+ax.set_title("Predicted totals vs the two ground truths (n=240 arms;"
+        " mega n=960 in scores.json)")
 ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8)
 fig.tight_layout()
 fig.savefig(OUT / "chart-calibration.svg", metadata={"Date": None})

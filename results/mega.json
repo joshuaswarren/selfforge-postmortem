@@ -16,10 +16,11 @@
      "reasoning_tokens": 19121
     },
     "total_tokens": 125120
-   }
+   },
+   "prompt_file": "packed/prompt_mega_orig.md"
   }
  ],
  "total_est_input_tokens": 69571,
- "prompt_file": "/tmp/sf/packed/prompt_mega.md",
+ "prompt_file": "packed/prompt_mega_orig.md",
  "prompt_sha256": "59c9344698a80a9ce19f64dd9c268b6ae153813a69f8a7d4cd158f78fbd52a71"
 }

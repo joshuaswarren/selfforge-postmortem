@@ -20,9 +20,13 @@ TAGS = ("g32", "g33", "g331", "g34")
 
 def render(r, tag, idx):
     out = (r.get("reason") or "").strip()
-    if out.lower().startswith("speedup") or not out:
+    src = (r.get("source") or "").strip()
+    if not src:
+        # g331-171, g34-147/148/156: no kernel was emitted, so nothing ran.
+        out = "no kernel emitted - nothing ran"
+        src = "(no source emitted - generation produced no kernel)"
+    elif out.lower().startswith("speedup") or not out:
         out = "ran clean (no compiler/runtime error)"
-    src = r.get("source") or "(no source emitted - generation produced no kernel)"
     return (
         f"--- run {tag}-{idx} ({r['task_id']} | family {r['family']} | turn {r.get('turn', 1)})\n"
         f"CODE:\n{src}\n"
