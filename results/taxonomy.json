@@ -1,0 +1,18 @@
+{
+  "model": "subq-savant-1.4",
+  "corpus": "Gen-3.2 (240 runs)",
+  "prompt_chars": 72345,
+  "response": "",
+  "usage": {
+    "input_tokens": 27712,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3500,
+    "output_tokens_details": {
+      "reasoning_tokens": 3500
+    },
+    "total_tokens": 31212
+  },
+  "response_id": "resp_01a279f56a6c7b37a20ca74a3c0bd5fb"
+}

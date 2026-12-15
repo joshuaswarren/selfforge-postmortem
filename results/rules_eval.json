@@ -1,0 +1,111 @@
+{
+  "positive_class": "gate_pass",
+  "rule": "reason startswith 'speedup' => pass; other nonempty reason => fail; empty reason => pass",
+  "baseline": "majority gate class within each generation; ties predict pass",
+  "generations": {
+    "Gen-3.2": {
+      "rows": 240,
+      "excluded_unknown_labels": 0,
+      "rules": {
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "true_positive": 189,
+        "false_positive": 0,
+        "true_negative": 51,
+        "false_negative": 0
+      },
+      "majority_baseline": {
+        "n": 240,
+        "precision": 0.7875,
+        "recall": 1.0,
+        "accuracy": 0.7875,
+        "true_positive": 189,
+        "false_positive": 51,
+        "true_negative": 0,
+        "false_negative": 0
+      },
+      "gate_passes": 189,
+      "gate_fails": 51
+    },
+    "g33": {
+      "rows": 240,
+      "excluded_unknown_labels": 0,
+      "rules": {
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "true_positive": 166,
+        "false_positive": 0,
+        "true_negative": 74,
+        "false_negative": 0
+      },
+      "majority_baseline": {
+        "n": 240,
+        "precision": 0.6916666666666667,
+        "recall": 1.0,
+        "accuracy": 0.6916666666666667,
+        "true_positive": 166,
+        "false_positive": 74,
+        "true_negative": 0,
+        "false_negative": 0
+      },
+      "gate_passes": 166,
+      "gate_fails": 74
+    },
+    "g331": {
+      "rows": 240,
+      "excluded_unknown_labels": 1,
+      "rules": {
+        "n": 239,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "true_positive": 176,
+        "false_positive": 0,
+        "true_negative": 63,
+        "false_negative": 0
+      },
+      "majority_baseline": {
+        "n": 239,
+        "precision": 0.7364016736401674,
+        "recall": 1.0,
+        "accuracy": 0.7364016736401674,
+        "true_positive": 176,
+        "false_positive": 63,
+        "true_negative": 0,
+        "false_negative": 0
+      },
+      "gate_passes": 176,
+      "gate_fails": 63
+    },
+    "g34": {
+      "rows": 240,
+      "excluded_unknown_labels": 3,
+      "rules": {
+        "n": 237,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "true_positive": 182,
+        "false_positive": 0,
+        "true_negative": 55,
+        "false_negative": 0
+      },
+      "majority_baseline": {
+        "n": 237,
+        "precision": 0.7679324894514767,
+        "recall": 1.0,
+        "accuracy": 0.7679324894514767,
+        "true_positive": 182,
+        "false_positive": 55,
+        "true_negative": 0,
+        "false_negative": 0
+      },
+      "gate_passes": 182,
+      "gate_fails": 55
+    }
+  }
+}
