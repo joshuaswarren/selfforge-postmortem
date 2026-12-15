@@ -36,7 +36,9 @@ speed-limited) and the strict asked gate (truth 76 = runs measured ≥1.5x).
 compiler output and no timings, Savant predicted 180/240 vs the
 correctness-gate truth of 189 — near-calibrated (off by 9). Correctness is
 legible in source; relative speed mostly is not (0.408 strict, below the
-0.683 always-FAIL baseline — predicting ≥1.5x from source is genuinely hard).
+0.683 always-FAIL baseline — predicting ≥1.5x from source is genuinely
+hard). 95% Wilson CI on blind: [0.786, 0.879] (n=240); all arm CIs are in
+`results/scores.json`.
 
 **2. With raw measurements in context, Savant does exact threshold
 arithmetic at scale — faithful rule application, not prediction.** The
@@ -114,7 +116,9 @@ an honest finding in itself.)
 
 From the taxonomy's banned-delegation family we built a 6-pattern
 prospective classifier (`scripts/apply_rules.py`, source-only, no leaked
-labels) and measured it on Gen-3.2 + three held-out generations:
+labels) and measured it on Gen-3.2 + three held-out generations. The exportable
+rule set ships as `results/triage_rules.json` (patterns + regex + per-gen
+metrics) so a SelfForge triage pass can apply it directly:
 
 | generation | source rules | majority | fail calls | McNemar vs majority |
 |---|---:|---:|---:|---|

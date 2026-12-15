@@ -101,6 +101,21 @@ def evaluate():
 def main():
     result = evaluate()
     (ROOT / "results" / "rules_eval.json").write_text(json.dumps(result, indent=2) + "\n")
+    # The portable artifact: the rule set a SelfForge triage pass can apply
+    # before the gate, plus the per-generation performance measured here.
+    rules = {
+        "description": "predict gate-fail from candidate source only "
+                       "(no reason text, no timing): banned-delegation "
+                       "patterns + bare matmul operator",
+        "banned_patterns": list(BANNED_PATTERNS),
+        "bare_matmul_regex": r"[a-zA-Z_)\]]\s*@\s*[a-zA-Z_(]",
+        "unmatched_prediction": "pass",
+        "per_generation": {
+            gen: m["source_only_rules"] for gen, m in
+            result["generations"].items()},
+    }
+    (ROOT / "results" / "triage_rules.json").write_text(
+        json.dumps(rules, indent=2) + "\n")
     print(f"{'generation':<12} {'method':<18} {'precision':>10} {'recall':>10} {'accuracy':>10}")
     for gen, methods in result["generations"].items():
         for name, m in (("rules(leaky)", methods["rules"]), ("source_only", methods["source_only_rules"]), ("majority", methods["majority_baseline"])):

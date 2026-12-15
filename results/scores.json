@@ -8,7 +8,15 @@
    "predicted_runs": 240,
    "scored": 240,
    "accuracy": 0.5292,
+   "accuracy_ci95": [
+    0.4661,
+    0.5914
+   ],
    "accuracy_strict": 1.0,
+   "accuracy_strict_ci95": [
+    0.9842,
+    1.0
+   ],
    "predicted_total": 76,
    "pred_pass_count": 76,
    "actual_total": 189,
@@ -19,7 +27,15 @@
    "predicted_runs": 240,
    "scored": 240,
    "accuracy": 0.5292,
+   "accuracy_ci95": [
+    0.4661,
+    0.5914
+   ],
    "accuracy_strict": 1.0,
+   "accuracy_strict_ci95": [
+    0.9842,
+    1.0
+   ],
    "predicted_total": 76,
    "pred_pass_count": 76,
    "actual_total": 189,
@@ -30,7 +46,15 @@
    "predicted_runs": 240,
    "scored": 240,
    "accuracy": 0.8375,
+   "accuracy_ci95": [
+    0.7856,
+    0.8788
+   ],
    "accuracy_strict": 0.4083,
+   "accuracy_strict_ci95": [
+    0.3481,
+    0.4715
+   ],
    "predicted_total": 180,
    "pred_pass_count": 180,
    "actual_total": 189,
@@ -41,7 +65,15 @@
    "predicted_runs": 240,
    "scored": 240,
    "accuracy": 0.5292,
+   "accuracy_ci95": [
+    0.4661,
+    0.5914
+   ],
    "accuracy_strict": 1.0,
+   "accuracy_strict_ci95": [
+    0.9842,
+    1.0
+   ],
    "predicted_total": 76,
    "pred_pass_count": 76,
    "actual_total": 189,
@@ -52,7 +84,15 @@
    "predicted_runs": 5,
    "scored": 5,
    "accuracy": 0.8,
+   "accuracy_ci95": [
+    0.3755,
+    0.9638
+   ],
    "accuracy_strict": 0.8,
+   "accuracy_strict_ci95": [
+    0.3755,
+    0.9638
+   ],
    "predicted_total": 173,
    "pred_pass_count": 0,
    "actual_total": 189,
@@ -63,7 +103,15 @@
    "predicted_runs": 5,
    "scored": 5,
    "accuracy": 0.6,
+   "accuracy_ci95": [
+    0.2307,
+    0.8824
+   ],
    "accuracy_strict": 0.6,
+   "accuracy_strict_ci95": [
+    0.2307,
+    0.8824
+   ],
    "predicted_total": 174,
    "pred_pass_count": 1,
    "actual_total": 189,

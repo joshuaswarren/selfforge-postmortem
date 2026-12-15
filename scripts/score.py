@@ -176,6 +176,17 @@ def predictions(text: str) -> dict[int, bool]:
     return out
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for a binomial proportion (95%)."""
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    half = z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5 / d
+    return (round(c - half, 4), round(c + half, 4))
+
+
 def score_arm(name: str) -> dict:
     arm = json.loads((OUT / f"{name}.json").read_text())
     resp = "\n".join(p["response"] or "" for p in arm["prompts"])
@@ -189,6 +200,8 @@ def score_arm(name: str) -> dict:
     acc = sum(scored.values()) / len(scored) if scored else 0.0
     strict_scored = {i: (pred[i] == STRICT[i]) for i in pred if i in STRICT}
     strict_acc = sum(strict_scored.values()) / len(strict_scored) if strict_scored else 0.0
+    k = sum(scored.values())
+    ks = sum(strict_scored.values())
     total_m = TOTAL.search(resp)
     usage = [p.get("usage") or {} for p in arm["prompts"]]
     in_tok = sum(u.get("input_tokens", 0) for u in usage)
@@ -197,7 +210,9 @@ def score_arm(name: str) -> dict:
         "predicted_runs": len(pred),
         "scored": len(scored),
         "accuracy": round(acc, 4),
+        "accuracy_ci95": list(wilson(k, len(scored))),
         "accuracy_strict": round(strict_acc, 4),
+        "accuracy_strict_ci95": list(wilson(ks, len(strict_scored))),
         "predicted_total": int(total_m.group(1)) if total_m else None,
         "pred_pass_count": sum(pred.values()),
         "actual_total": KEY["total"],

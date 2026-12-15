@@ -1,0 +1,56 @@
+{
+  "description": "predict gate-fail from candidate source only (no reason text, no timing): banned-delegation patterns + bare matmul operator",
+  "banned_patterns": [
+    "torch.cat",
+    "torch.stack",
+    "torch.pad",
+    "F.pad",
+    ".matmul(",
+    "torch.bmm",
+    "torch.einsum"
+  ],
+  "bare_matmul_regex": "[a-zA-Z_)\\]]\\s*@\\s*[a-zA-Z_(]",
+  "unmatched_prediction": "pass",
+  "per_generation": {
+    "Gen-3.2": {
+      "n": 240,
+      "precision": 0.8042553191489362,
+      "recall": 1.0,
+      "accuracy": 0.8083333333333333,
+      "true_positive": 189,
+      "false_positive": 46,
+      "true_negative": 5,
+      "false_negative": 0
+    },
+    "g33": {
+      "n": 240,
+      "precision": 0.6962025316455697,
+      "recall": 0.9939759036144579,
+      "accuracy": 0.6958333333333333,
+      "true_positive": 165,
+      "false_positive": 72,
+      "true_negative": 2,
+      "false_negative": 1
+    },
+    "g331": {
+      "n": 239,
+      "precision": 0.7619047619047619,
+      "recall": 1.0,
+      "accuracy": 0.7698744769874477,
+      "true_positive": 176,
+      "false_positive": 55,
+      "true_negative": 8,
+      "false_negative": 0
+    },
+    "g34": {
+      "n": 237,
+      "precision": 0.7913043478260869,
+      "recall": 1.0,
+      "accuracy": 0.7974683544303798,
+      "true_positive": 182,
+      "false_positive": 48,
+      "true_negative": 7,
+      "false_negative": 0
+    }
+  }
+}
