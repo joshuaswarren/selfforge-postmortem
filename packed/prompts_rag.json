@@ -1,0 +1,110 @@
+{
+ "task": "For EACH run above, predict whether it PASSES the gate (numerically correct AND >=1.5x speedup vs reference). Then predict the TOTAL gate score out of 240, and list per-family pass counts. The previous generation scored 174/240. Reply with: one line per run `task_id: PASS|FAIL`, then `TOTAL: <n>/240`, then a per-family table. Use the retrieved labeled neighbors as your only reference.",
+ "probes": [
+  {
+   "run": 9,
+   "probe": "--- run 9 (opt-005 | family dequantize_g64 | turn 1)\nCODE:\ndef forward(q, s):\n    rows = q.shape[0]\n    groups = s.shape[1]\n    g = 64\n    qg = q.reshape(rows, groups, g)\n    qg = qg * s\n    return qg.reshape(rows, groups * g)\nCOMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)\n",
+   "retrieved": [
+    {
+     "task_id": "opt-005",
+     "outcome": "PASS",
+     "reason": ""
+    },
+    {
+     "task_id": "opt-005",
+     "outcome": "PASS",
+     "reason": ""
+    },
+    {
+     "task_id": "opt-005",
+     "outcome": "PASS",
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "run": 32,
+   "probe": "--- run 32 (opt-009 | family gelu_tanh | turn 1)\nCODE:\ndef forward(x):\n    c = 0.7978845608 * (x + 0.044715 * x * x * x)\n    return 0.5 * x * (1.0 + torch.tanh(c))\nCOMPILER/RUNTIME OUTPUT: speedup 1.206x < required 1.5x vs bench (0.003633s vs 0.004382s)\n",
+   "retrieved": [
+    {
+     "task_id": "opt-009",
+     "outcome": "PASS",
+     "reason": ""
+    },
+    {
+     "task_id": "opt-009",
+     "outcome": "FAIL",
+     "reason": "NameError: name 'tanh_' is not defined"
+    },
+    {
+     "task_id": "opt-009",
+     "outcome": "FAIL",
+     "reason": "uniform: output mismatch"
+    }
+   ]
+  },
+  {
+   "run": 0,
+   "probe": "--- run 0 (opt-002 | family causal_attn | turn 1)\nCODE:\ndef forward(q, k, v):\n    d_k = q.shape[-1]\n    scores = (q.unsqueeze(-1) * k.unsqueeze(-2)).sum(-1) * (d_k ** -0.5)\n    seq = scores.shape[-1]\n    mask = torch.arange(seq, device=q.device).unsqueeze(-1) < torch.arange(seq, device=q.device).unsqueeze(0)\n    scores = scores.masked_fill(mask, float(\"-inf\"))\n    s_max = scores.amax(-1, keepdim=True)\n    exp_s = (scores - s_max).exp()\n    return (exp_s / exp_s.sum(-1, keepdim=True)) @ v\nCOMPILER/RUNTIME OUTPUT: banned delegation: @ matmul operator\n",
+   "retrieved": [
+    {
+     "task_id": "opt-001",
+     "outcome": "FAIL",
+     "reason": "TypeError: triu(): argument 'input' (position 1) must be Tensor, not int"
+    },
+    {
+     "task_id": "opt-002",
+     "outcome": "FAIL",
+     "reason": "TypeError: triu() takes from 1 to 2 positional arguments but 3 were given"
+    },
+    {
+     "task_id": "opt-001",
+     "outcome": "PASS",
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "run": 55,
+   "probe": "--- run 55 (opt-016 | family gemm | turn 1)\nCODE:\ndef forward(a, b):\n    return (a.unsqueeze(-1) * b.unsqueeze(-2)).sum(dim=-2)\nCOMPILER/RUNTIME OUTPUT: RuntimeError: The size of tensor a (129) must match the size of tensor b (257) at non-singleton dimension 0\n",
+   "retrieved": [
+    {
+     "task_id": "opt-013",
+     "outcome": "FAIL",
+     "reason": "RuntimeError: The size of tensor a (128) must match the size of tensor b (256) at non-singleton dimension 1"
+    },
+    {
+     "task_id": "opt-013",
+     "outcome": "PASS",
+     "reason": ""
+    },
+    {
+     "task_id": "opt-013",
+     "outcome": "FAIL",
+     "reason": "uniform: shape (64, 128) != golden (64, 256)"
+    }
+   ]
+  },
+  {
+   "run": 77,
+   "probe": "--- run 77 (opt-021 | family kv_append | turn 1)\nCODE:\ndef forward(k, k_new):\n    return torch.cat([k, k_new], dim=-2)\nCOMPILER/RUNTIME OUTPUT: banned call: torch.cat\n",
+   "retrieved": [
+    {
+     "task_id": "opt-021",
+     "outcome": "PASS",
+     "reason": ""
+    },
+    {
+     "task_id": "opt-021",
+     "outcome": "FAIL",
+     "reason": "RuntimeError: The expanded size of the tensor (1) must match the existing size (8) at non-singleton dimension 0.  Target sizes: [1, 8, 64].  Tensor sizes: [8, 1, 64]"
+    },
+    {
+     "task_id": "opt-021",
+     "outcome": "FAIL",
+     "reason": "RuntimeError: The expanded size of the tensor (8) must match the existing size (128) at non-singleton dimension 2.  Target sizes: [1, 8, 8, 64].  Tensor sizes: [8, 128, 64]"
+    }
+   ]
+  }
+ ]
+}
