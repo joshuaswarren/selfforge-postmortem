@@ -26,10 +26,22 @@ Gen-3.2 truth = 189/240).
 
 ## Findings
 
-- Full-context arm: _pending live run — see `results/`._
-- Baseline arms (5 probes): _pending live run._
-- Verdict under test: the full 240-run context should beat both baselines;
-  that gap is the entry's long-context claim (contest rule 7, first tiebreaker).
+Full run: 24,665 input tokens, one request, all 240 runs → per-run accuracy
+**0.529** and predicted `TOTAL: 76/240` vs the real 189 (off by 113).
+Baselines: small 3/5, small+RAG 4/5 on per-probe calls.
+
+- Savant is mechanically exact where the verdict is visible: 16/16 on
+  banned-op causal_attn and 16/16 on gemm — but flips almost every
+  "ran clean" run to FAIL (silu_mul: real 16/16, predicted 1/16).
+- The deciding evidence is precisely what code can't show: the >=1.5x
+  speedup is measured, not inferable — so full context degenerates into a
+  systematic pessimism bias, not better calibration.
+- It summed its own pessimistic per-run calls to TOTAL: 76 vs real 189 —
+  the miss is judgment calibration, not context size or retrieval.
+
+Caveat: gate timing was deliberately withheld (predicting the gate, not
+re-measuring it) — the task tests whether Savant can *estimate* run quality
+from code alone, and the honest answer is: barely better than a coin flip.
 
 ## Reproduce
 
@@ -41,8 +53,8 @@ bash demo/demo.sh                         # end-to-end terminal demo
 ```
 
 `demo/demo.cast` is the recorded terminal session (asciinema v2, no player
-needed to inspect — it's JSON lines). Total input for all three arms is under
-20K tokens.
+needed to inspect — it's JSON lines). Live input billed across all three
+arms: ~27.8K tokens (~$0.003).
 
 ## Data provenance
 

@@ -16,14 +16,19 @@ HERE = pathlib.Path(__file__).resolve().parent
 PACKED = HERE.parent / "packed"
 RESULTS = HERE.parent / "results"
 
-LINE = re.compile(r"run-(\d+)\s*:\s*(PASS|FAIL)", re.IGNORECASE)
+LINE = re.compile(r"^\s*(?:run[- ]?)?(\d+)\s*:\s*(PASS|FAIL)", re.IGNORECASE | re.MULTILINE)
 TOTAL = re.compile(r"TOTAL\s*:\s*(\d+)\s*/\s*240", re.IGNORECASE)
+VERDICT = re.compile(r"\b(PASS|FAIL)\b", re.IGNORECASE)
 
 
 def parse(response):
     preds = {int(m.group(1)): (m.group(2).upper() == "PASS") for m in LINE.finditer(response or "")}
     mt = TOTAL.search(response or "")
-    return preds, int(mt.group(1)) if mt else None
+    # Baseline responses predict a single run but may label it by task id
+    # (e.g. `opt-005:`) — take the first verdict token as that probe's call.
+    first = VERDICT.search(response or "")
+    first_pred = first.group(1).upper() == "PASS" if first else None
+    return preds, int(mt.group(1)) if mt else None, first_pred
 
 
 def score_arm(arm):
@@ -38,7 +43,7 @@ def score_arm(arm):
     for pid, resp in responses:
         if not resp:
             continue
-        preds, total = parse(resp)
+        preds, total, first_pred = parse(resp)
         if arm == "full":
             for i, v in preds.items():
                 if i in truth:
@@ -48,9 +53,10 @@ def score_arm(arm):
                 totals.append(total)
         else:
             i = int(pid.split("-")[1])
-            if i in preds:
+            v = preds.get(i, first_pred)
+            if v is not None:
                 n_pred += 1
-                n_correct += preds[i] == truth[i]
+                n_correct += v == truth[i]
     acc = n_correct / n_pred if n_pred else 0.0
     print(f"[{arm}] runs_scored={n_pred} accuracy={acc:.3f} ({n_correct}/{n_pred})")
     if totals:

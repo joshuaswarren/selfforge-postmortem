@@ -45,7 +45,7 @@ def count_tokens_estimate(text: str) -> int:
     return max(1, len(text) // 4)
 
 
-def call_savant(key: str, system: str | None, user: str, max_output_tokens: int = 4000) -> dict:
+def call_savant(key: str, system: str | None, user: str, max_output_tokens: int = 20000) -> dict:
     body: dict = {"model": MODEL, "input": user}
     if system:
         body["instructions"] = system

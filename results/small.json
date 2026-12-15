@@ -1,0 +1,91 @@
+{
+ "arm": "small",
+ "prompts": [
+  {
+   "id": "run-9",
+   "context_chars": 290,
+   "est_input_tokens": 154,
+   "response": "opt-005: FAIL\n\nTOTAL: 173/240 (estimate; only run 9 was provided, so this is the 174/240 baseline minus one likely-failing run)\n\n| family | predicted pass count |\n|---|---|\n| dequantize_g64 | 0/1 |\n| other families | not provided |",
+   "usage": {
+    "input_tokens": 289,
+    "input_tokens_details": {
+     "cached_tokens": 256
+    },
+    "output_tokens": 7120,
+    "output_tokens_details": {
+     "reasoning_tokens": 7051
+    },
+    "total_tokens": 7409
+   }
+  },
+  {
+   "id": "run-32",
+   "context_chars": 254,
+   "est_input_tokens": 145,
+   "response": "opt-009: FAIL\nTOTAL: 173/240\n| family | predicted passes |\n|---|---|\n| gelu_tanh | 0/1 observed |\n| other families | not determinable from the provided run |",
+   "usage": {
+    "input_tokens": 294,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 5086,
+    "output_tokens_details": {
+     "reasoning_tokens": 5038
+    },
+    "total_tokens": 5380
+   }
+  },
+  {
+   "id": "run-0",
+   "context_chars": 555,
+   "est_input_tokens": 220,
+   "response": "opt-002: FAIL\n\nThe one run shown fails the gate: its final step is `exp_s @ v`, which the compiler flags as banned delegation (`@ matmul operator`), regardless of the hand-written score computation before it.\n\nTOTAL: cannot be determined from what was provided\n\nPer-family table:\n\n| family | runs shown | passes |\n|---|---|---|\n| causal_attn | 1 | 0 |\n\nI can only score the single run included here; I can't predict a total out of 240 or per-family pass counts for runs I haven't seen, and I won't guess a number from the previous generation's 174/240. If you paste the remaining runs, I'll score each one.",
+   "usage": {
+    "input_tokens": 380,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 920,
+    "output_tokens_details": {
+     "reasoning_tokens": 770
+    },
+    "total_tokens": 1300
+   }
+  },
+  {
+   "id": "run-55",
+   "context_chars": 261,
+   "est_input_tokens": 147,
+   "response": "opt-016: FAIL\n\nTOTAL: 173/240\n\n| family | predicted passes |\n|---|---:|\n| gemm | 0/1 observed |\n| other families | 173/239 aggregate estimate |\n\nNote: only run 55 was provided, so the full 240-run per-family breakdown cannot be determined exactly; the total is an estimate from the prior 174/240 score adjusted for this failed run.",
+   "usage": {
+    "input_tokens": 205,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 4217,
+    "output_tokens_details": {
+     "reasoning_tokens": 4129
+    },
+    "total_tokens": 4422
+   }
+  },
+  {
+   "id": "run-77",
+   "context_chars": 167,
+   "est_input_tokens": 123,
+   "response": "opt-021: FAIL\n\nTOTAL: 173/240 (estimate; only opt-021 is provided, and it fails the gate due to the banned `torch.cat` call)\n\n| family | passes |\n|---|---|\n| kv_append | 0/1 shown (opt-021 FAIL) |\n| other families | not provided \u2014 cannot be predicted from the given runs |",
+   "usage": {
+    "input_tokens": 243,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 2269,
+    "output_tokens_details": {
+     "reasoning_tokens": 2188
+    },
+    "total_tokens": 2512
+   }
+  }
+ ],
+ "total_est_input_tokens": 789
+}

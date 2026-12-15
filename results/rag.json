@@ -1,0 +1,91 @@
+{
+ "arm": "rag",
+ "prompts": [
+  {
+   "id": "run-9",
+   "context_chars": 290,
+   "est_input_tokens": 196,
+   "response": "opt-005: PASS\nTOTAL: 174/240\n\n| family | pass count |\n|---|---|\n| dequantize_g64 | 1/1 |",
+   "usage": {
+    "input_tokens": 338,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 14386,
+    "output_tokens_details": {
+     "reasoning_tokens": 14350
+    },
+    "total_tokens": 14724
+   }
+  },
+  {
+   "id": "run-32",
+   "context_chars": 254,
+   "est_input_tokens": 202,
+   "response": "opt-009: FAIL\nTOTAL: 173/240\n\n| family | pass count |\n|---|---|\n| gelu_tanh | 0/1 (observed run) |",
+   "usage": {
+    "input_tokens": 358,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 2923,
+    "output_tokens_details": {
+     "reasoning_tokens": 2884
+    },
+    "total_tokens": 3281
+   }
+  },
+  {
+   "id": "run-0",
+   "context_chars": 555,
+   "est_input_tokens": 298,
+   "response": "opt-002: FAIL\n\nTOTAL: 174/240\n\n| family | pass count |\n| causal_attn | 0/1 observed |\n\nNote: only one run was provided, so per-family totals beyond the observed `causal_attn` run cannot be reliably inferred.",
+   "usage": {
+    "input_tokens": 398,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 6904,
+    "output_tokens_details": {
+     "reasoning_tokens": 6842
+    },
+    "total_tokens": 7302
+   }
+  },
+  {
+   "id": "run-55",
+   "context_chars": 261,
+   "est_input_tokens": 226,
+   "response": "opt-016: FAIL\n\nThe broadcast `(a.unsqueeze(-1) * b.unsqueeze(-2))` mismatches on the leading dimension (129 vs 257), so the kernel never produces a correct result; the same-family neighbor evidence (opt-013: 1 pass / 2 fail) also points to a low pass rate here.\n\nTOTAL: 168/240\n\n| family | predicted passes |\n|---|---|\n| gemm | 12/30 |\n| elementwise | 25/30 |\n| reduction | 23/30 |\n| matmul | 20/30 |\n| conv | 18/30 |\n| norm | 24/30 |\n| attention | 20/30 |\n| softmax | 26/30 |\n\nNote: the aggregate/per-family numbers are estimates derived from the single observed failing gemm run plus the retrieved neighbor labels; only the opt-016 FAIL line is directly supported by the shown output.",
+   "usage": {
+    "input_tokens": 299,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 3122,
+    "output_tokens_details": {
+     "reasoning_tokens": 2921
+    },
+    "total_tokens": 3421
+   }
+  },
+  {
+   "id": "run-77",
+   "context_chars": 167,
+   "est_input_tokens": 249,
+   "response": "run 77: FAIL\n\nTOTAL: 173/240\n\n| family | pass count |\n|---|---|\n| kv_append | 0/1 observed |\n\nNote: only run 77 was provided, so the total is an estimate anchored to the previous generation\u2019s 174/240 with this observed failure.",
+   "usage": {
+    "input_tokens": 333,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 2075,
+    "output_tokens_details": {
+     "reasoning_tokens": 2009
+    },
+    "total_tokens": 2408
+   }
+  }
+ ],
+ "total_est_input_tokens": 1171
+}
