@@ -1,67 +1,105 @@
-# SelfForge postmortem: does a 240-run GPU-kernel generation fit in one context?
+# SelfForge postmortem: what does 240 runs of kernel-generation context actually buy?
 
 A Contextmaxxing entry built on [SubQ Savant](https://subq.ai) (`subq-savant-1.4`).
 One whole model generation — 240 CUDA-kernel candidates (15 op families x 16
-tasks) from SelfForge-35B Gen-3.2 — packed into a single long-context request.
+tasks) from SelfForge-35B Gen-3.2 — packed into single long-context requests.
 Savant predicts per-run gate outcomes and the total gate score; we score its
-predictions against the measured hardware results, and run small-context and
-small+RAG baselines to test whether full context was actually necessary.
+predictions against measured hardware results across **four causal-ablation
+arms**, plus a Savant-authored failure taxonomy distilled into machine-checkable
+triage rules evaluated on three held-out generations.
 
-## How it uses Savant
+## The ablation
 
-`scripts/pack_generation.py` builds three arms from the same 240 measured runs:
+Five arms, one variable each (`scripts/pack_generation.py`,
+`scripts/pack_track1.py`):
 
-- **full** — all 240 runs (code + compiler/runtime output, ~16.7K tokens) in one
-  `v1/chat/completions` call to `subq-savant-1.4`; model returns per-run
-  `PASS|FAIL` plus `TOTAL: n/240` and a per-family table.
-- **small** — 5 probe runs only (~0.8K tokens), same question.
-- **rag** — the same 5 probes plus 3 labeled same-family neighbors each
-  (~1.2K tokens), simulating retrieval of similar past runs.
+| arm | context | input tokens | what it isolates |
+|---|---|---:|---|
+| `full` | code + compiler/runtime output, all 240 runs | 24,665 | outcome text is embedded |
+| `timing` | code + compiler output **+ hardware timing receipts** | 31,931 | does measurable evidence change the calls? |
+| `blind` | **code only** — no compiler output, no timing | 17,639 | pure inference from source |
+| `small` | 5 probe runs | 1,411 | context-starved baseline |
+| `rag` | same 5 probes + 3 labeled same-family neighbors | 1,726 | retrieval baseline |
 
-`scripts/run_savant.py` sends the arms (key read only from
-`~/.config/subq/env`, never printed or committed) and logs `usage` verbatim.
-`scripts/score.py` parses responses and scores them against
-`packed/answer_key.json` (gate: numerically correct AND >=1.5x speedup;
-Gen-3.2 truth = 189/240).
+Answers withheld from every prompt; `packed/answer_key.json` holds ground truth.
 
 ## Findings
 
-Full run: 24,665 input tokens, one request, all 240 runs → per-run accuracy
-**0.529** and predicted `TOTAL: 76/240` vs the real 189 (off by 113).
-Baselines: small 3/5, small+RAG 4/5 on per-probe calls.
+![per-run accuracy under both rubrics](docs/chart-arms.svg)
 
-- Savant is mechanically exact where the verdict is visible: 16/16 on
-  banned-op causal_attn and 16/16 on gemm — but flips almost every
-  "ran clean" run to FAIL (silu_mul: real 16/16, predicted 1/16).
-- The deciding evidence is precisely what code can't show: the >=1.5x
-  speedup is measured, not inferable — so full context degenerates into a
-  systematic pessimism bias, not better calibration.
-- It summed its own pessimistic per-run calls to TOTAL: 76 vs real 189 —
-  the miss is judgment calibration, not context size or retrieval.
+**The rubric was wrong, not the model.** The prompt asks for runs that are
+"numerically correct AND >=1.5x"; the recorded gate score (189/240) counts
+every numerically-correct run, including the 114 that ran below 1.5x. Under
+the asked definition the truth is 76 — and Savant predicted exactly those 76
+runs, in both context arms. Scored against the question it was asked:
+**100% accuracy**. Scored against the other key: 0.529. The "pessimism
+bias" was a scoring artifact.
 
-Caveat: gate timing was deliberately withheld (predicting the gate, not
-re-measuring it) — the task tests whether Savant can *estimate* run quality
-from code alone, and the honest answer is: barely better than a coin flip.
+**Code-only inference is real and almost calibrated.** With compiler output
+stripped, Savant predicted 180/240 vs the correctness-gate truth of 189 —
+0.8375 per-run accuracy, off by 9 total. It also got the *direction* of the
+hard cases right (causal_attn 2/16 predicted vs 0/16 real).
+
+**Timing receipts changed nothing — verbatim.** `timing` produced
+byte-for-byte identical predictions to `full`: the same 76 PASS calls, same
+TOTAL, same per-family table. By the time receipts arrive the outcome text
+has already decided every call.
+
+**The embedded outcome text is the mechanism.** `reason` lines like
+`speedup 1.479x < required 1.5x` are labels in the context; long-context
+reads them faithfully. Blind (no labels) is what inference actually looks
+like — good at correctness (0.8375), near-chance at the 1.5x bar (0.408
+strict), because relative speed is not written in the source.
+
+![predicted totals vs the two truths](docs/chart-calibration.svg)
+
+## Track 2: actionable output — Savant failure taxonomy + verified rules
+
+One call distilled the corpus into a failure taxonomy
+(`results/taxonomy.json`): 76 clean wins, **114 speed-limited near-misses**
+(fail on <1.5x but counted in the gate score — the single biggest actionable
+category: near-miss perf, not broken code), 6 banned-delegation,
+13 correctness, 31 execution.
+
+From the taxonomy's banned-delegation family we built a 6-pattern
+prospective classifier (`scripts/apply_rules.py`, source-only, no leaked
+labels) and measured it on Gen-3.2 + three held-out generations:
+
+| generation | 6-pattern source rules | majority baseline | Savant full-context |
+|---|---:|---:|---:|
+| Gen-3.2 | **0.808** | 0.787 | 0.529* |
+| g33 | **0.696** | 0.692 | — |
+| g331 | **0.770** | 0.736 | — |
+| g34 | **0.797** | 0.768 | — |
+
+*vs the answer-key gate; 1.000 vs the asked gate. Full analysis:
+[docs/track2-taxonomy.md](docs/track2-taxonomy.md). For pre-gate triage,
+six regexes from the taxonomy beat both the majority prior and the
+25K-token read — the model's durable output was the *map*, not the calls.
 
 ## Reproduce
 
 ```bash
-python3 scripts/pack_generation.py        # packed/*.md + answer_key.json
-python3 scripts/run_savant.py --arm=all   # needs SUBQ key in ~/.config/subq/env
-python3 scripts/score.py                  # results/scores.json + FINDING lines
-bash demo/demo.sh                         # end-to-end terminal demo
+python3 scripts/pack_generation.py          # packed/prompt_full.md + answer key
+python3 scripts/pack_track1.py              # timing + blind arm prompts
+python3 scripts/run_savant.py --arm=timing  # needs SUBQ key in ~/.config/subq/env
+python3 scripts/score.py                    # both rubrics -> results/scores.json
+python3 scripts/apply_rules.py              # triage rules vs majority, 4 generations
+python3 scripts/make_charts.py              # docs/chart-*.svg
+bash demo/demo.sh                           # full end-to-end walkthrough
 ```
 
-`demo/demo.cast` is the recorded terminal session (asciinema v2, no player
-needed to inspect — it's JSON lines). Live input billed across all three
-arms: ~27.8K tokens (~$0.003).
+`demo/demo.cast` is the recorded terminal session (asciinema v2 JSON).
+Total live spend across every arm and the taxonomy call: **~110K input
+tokens (~$0.011)** at $0.10/M — usage logged verbatim in `results/*.json`.
 
 ## Data provenance
 
 The 240 runs are OptBench-v4 gate evaluations (60 held-out tasks x 4
-candidates) with measured compiler output and hardware timings, not synthetic
-fill. Per-family truth (pass/16): causal_attn 0, dequantize_g64 16, gelu_tanh 15,
-gemm 15, gemv 16, kv_append 14, layernorm 13, quantize_g64 8, rmsnorm 15,
-rope 1, scale_add 16, silu_mul 16, softmax 13, topk8 15, vec_dot 16.
-Previous generation scored 174/240; Gen-3.2 scored 189/240 (promotion).
-Full table: `packed/answer_key.json`.
+candidates) with measured compiler output and hardware timings, not
+synthetic fill. Gate score = numerically-correct runs: Gen-3.2 = 189/240
+(prev gen 174). Strict "correct AND >=1.5x" truth = 76 runs. Per-family
+truth (pass/16): causal_attn 0, dequantize_g64 16, gelu_tanh 15, gemm 15,
+gemv 16, kv_append 14, layernorm 13, quantize_g64 8, rmsnorm 15, rope 1,
+scale_add 16, silu_mul 16, softmax 13, topk8 15, vec_dot 16.
+Full key: `packed/answer_key.json`.

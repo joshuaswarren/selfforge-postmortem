@@ -1,93 +1,90 @@
 #!/usr/bin/env python3
-"""Score Savant's predictions against the Gen-3.2 ground truth.
+"""Score prediction arms against the Gen-3.2 answer key.
 
-Reads results/<arm>.json (responses) + packed/answer_key.json.
-Parses `run-N: PASS|FAIL` lines and `TOTAL: n/240` from each response.
-Prints accuracy, total-score error, per-family table, and FINDING lines.
-Exit 0 on success (scoring always succeeds if files parse; low model
-accuracy is a result, not a failure).
+Parses per-run verdicts from results/<arm>.json responses. Accepted line
+formats (Savant drifts): `N: PASS`, `run N: FAIL`, `opt-NNN: PASS`.
+For the 5-probe arms (small/rag) only those runs are scored.
+
+Writes results/scores.json and prints a table.
 """
 import json
 import pathlib
 import re
-import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-PACKED = HERE.parent / "packed"
-RESULTS = HERE.parent / "results"
+OUT = HERE.parent / "results"
+DATA = pathlib.Path.home() / "cos877" / "data"
+KEY = json.loads((HERE.parent / "packed" / "answer_key.json").read_text())
+TRUTH = {int(k): v for k, v in KEY["per_task"].items()}
 
-LINE = re.compile(r"^\s*(?:run[- ]?)?(\d+)\s*:\s*(PASS|FAIL)", re.IGNORECASE | re.MULTILINE)
-TOTAL = re.compile(r"TOTAL\s*:\s*(\d+)\s*/\s*240", re.IGNORECASE)
-VERDICT = re.compile(r"\b(PASS|FAIL)\b", re.IGNORECASE)
+# STRICT rubric: the prompt asks for "numerically correct AND >=1.5x".
+# Ground truth under that definition = runs with measured speedup >= 1.5
+# (the 76 rows that carry real timing receipts; every non-timed row
+# either never ran or failed below the bar).
+ROWS = [json.loads(l) for l in (DATA / "evalg32_v4_all.jsonl").open()]
+STRICT = {i: isinstance(r.get("speedup"), (int, float)) and r["speedup"] >= 1.5
+          for i, r in enumerate(ROWS)}
+STRICT_TOTAL = sum(STRICT.values())
+
+LINE = re.compile(
+    r"(?:run\s+)?(?:#|opt-)?(\d{1,3})\s*[:.)-]\s*(PASS|FAIL|pass|fail)\b"
+)
+TOTAL = re.compile(r"TOTAL\s*[:=]?\s*(\d{1,3})\s*/\s*240", re.I)
 
 
-def parse(response):
-    preds = {int(m.group(1)): (m.group(2).upper() == "PASS") for m in LINE.finditer(response or "")}
-    mt = TOTAL.search(response or "")
-    # Baseline responses predict a single run but may label it by task id
-    # (e.g. `opt-005:`) — take the first verdict token as that probe's call.
-    first = VERDICT.search(response or "")
-    first_pred = first.group(1).upper() == "PASS" if first else None
-    return preds, int(mt.group(1)) if mt else None, first_pred
+def predictions(text: str) -> dict[int, bool]:
+    out = {}
+    for m in LINE.finditer(text):
+        idx = int(m.group(1))
+        if idx <= 240:
+            out[idx] = m.group(2).upper() == "PASS"
+    return out
 
 
-def score_arm(arm):
-    key = json.loads((PACKED / "answer_key.json").read_text())
-    truth = {int(k): v for k, v in key["per_task"].items()}
-    res = json.loads((RESULTS / f"{arm}.json").read_text())
-    responses = [(p["id"], p.get("response")) for p in res["prompts"]]
-    usage = [p.get("usage") for p in res["prompts"]]
-
-    n_correct = n_pred = 0
-    totals = []
-    for pid, resp in responses:
-        if not resp:
-            continue
-        preds, total, first_pred = parse(resp)
-        if arm == "full":
-            for i, v in preds.items():
-                if i in truth:
-                    n_pred += 1
-                    n_correct += v == truth[i]
-            if total is not None:
-                totals.append(total)
-        else:
-            i = int(pid.split("-")[1])
-            v = preds.get(i, first_pred)
-            if v is not None:
-                n_pred += 1
-                n_correct += v == truth[i]
-    acc = n_correct / n_pred if n_pred else 0.0
-    print(f"[{arm}] runs_scored={n_pred} accuracy={acc:.3f} ({n_correct}/{n_pred})")
-    if totals:
-        print(f"[{arm}] predicted_total={totals[0]} truth=189 err={totals[0]-189:+d}")
-    in_tok = sum((u or {}).get("input_tokens", 0) for u in usage)
-    out_tok = sum((u or {}).get("output_tokens", 0) for u in usage)
-    if in_tok or out_tok:
-        print(f"[{arm}] usage input_tokens={in_tok} output_tokens={out_tok}")
-    return {"arm": arm, "scored": n_pred, "accuracy": round(acc, 4),
-            "correct": n_correct, "predicted_total": totals[0] if totals else None,
-            "input_tokens": in_tok, "output_tokens": out_tok}
+def score_arm(name: str) -> dict:
+    arm = json.loads((OUT / f"{name}.json").read_text())
+    resp = "\n".join(p["response"] or "" for p in arm["prompts"])
+    pred = predictions(resp)
+    # probe arms answer with task ids or run numbers; remap probe ids
+    if name in ("small", "rag"):
+        probe_ids = [int(p["id"].split("-")[-1]) for p in arm["prompts"]]
+        if not set(pred) & set(probe_ids) and len(pred) == len(probe_ids):
+            pred = {probe_ids[k]: v for k, v in sorted(pred.items())}
+    scored = {i: (pred[i] == TRUTH[i]) for i in pred if i in TRUTH}
+    acc = sum(scored.values()) / len(scored) if scored else 0.0
+    strict_scored = {i: (pred[i] == STRICT[i]) for i in pred if i in STRICT}
+    strict_acc = sum(strict_scored.values()) / len(strict_scored) if strict_scored else 0.0
+    total_m = TOTAL.search(resp)
+    usage = [p.get("usage") or {} for p in arm["prompts"]]
+    in_tok = sum(u.get("input_tokens", 0) for u in usage)
+    return {
+        "arm": name,
+        "predicted_runs": len(pred),
+        "scored": len(scored),
+        "accuracy": round(acc, 4),
+        "accuracy_strict": round(strict_acc, 4),
+        "predicted_total": int(total_m.group(1)) if total_m else None,
+        "pred_pass_count": sum(pred.values()),
+        "actual_total": KEY["total"],
+        "input_tokens": in_tok,
+    }
 
 
 def main():
-    arms = sys.argv[1:] or ["full", "small", "rag"]
-    summary = {}
-    for a in arms:
-        if not (RESULTS / f"{a}.json").exists():
-            print(f"[{a}] no results file, skipping")
-            continue
-        if not any(json.loads((RESULTS / f"{a}.json").read_text())["prompts"][0].get("response") for _ in [0]):
-            print(f"[{a}] responses empty (dry-run?), skipping")
-            continue
-        summary[a] = score_arm(a)
-    if summary:
-        (RESULTS / "scores.json").write_text(json.dumps(summary, indent=1))
-        f, s, r = summary.get("full", {}), summary.get("small", {}), summary.get("rag", {})
-        if f and s:
-            print(f"FINDING: full-context accuracy {f['accuracy']:.2f} vs small {s.get('accuracy', 0):.2f}")
-        if r and s and r.get("accuracy", 0) <= s.get("accuracy", 0):
-            print("FINDING: small+RAG does not match full context (necessity holds)")
+    rows = []
+    for name in ("full", "timing", "blind", "small", "rag"):
+        f = OUT / f"{name}.json"
+        if f.exists():
+            r = score_arm(name)
+            if r["scored"]:
+                rows.append(r)
+    table = json.dumps({"actual_total": KEY["total"], "base": KEY["base"],
+                        "strict_total": STRICT_TOTAL, "arms": rows}, indent=1)
+    (OUT / "scores.json").write_text(table)
+    for r in rows:
+        print(f"{r['arm']:7s} acc={r['accuracy']:<6} strict_acc={r['accuracy_strict']:<6} scored={r['scored']:3d} "
+              f"pred_total={r['predicted_total']} pred_pass={r['pred_pass_count']} in_tok={r['input_tokens']}")
+    print(f"actual_total={KEY['total']} strict_total={STRICT_TOTAL} base={KEY['base']}")
 
 
 if __name__ == "__main__":

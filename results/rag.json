@@ -5,85 +5,85 @@
    "id": "run-9",
    "context_chars": 290,
    "est_input_tokens": 196,
-   "response": "opt-005: PASS\nTOTAL: 174/240\n\n| family | pass count |\n|---|---|\n| dequantize_g64 | 1/1 |",
+   "response": "opt-005: PASS\nTOTAL: 174/240\n\n| family | pass count |\n|---|---:|\n| dequantize_g64 | 1 |\n| other families | not inferable from the single provided run |",
    "usage": {
     "input_tokens": 338,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 14386,
+    "output_tokens": 6649,
     "output_tokens_details": {
-     "reasoning_tokens": 14350
+     "reasoning_tokens": 6601
     },
-    "total_tokens": 14724
+    "total_tokens": 6987
    }
   },
   {
    "id": "run-32",
    "context_chars": 254,
    "est_input_tokens": 202,
-   "response": "opt-009: FAIL\nTOTAL: 173/240\n\n| family | pass count |\n|---|---|\n| gelu_tanh | 0/1 (observed run) |",
+   "response": "opt-009: FAIL\n\nTOTAL: N/A/240 (only one run is provided; the remaining 239 cannot be inferred from the retrieved neighbors)\n\n| family | pass count |\n|---|---:|\n| gelu_tanh | 0/1 shown |",
    "usage": {
     "input_tokens": 358,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 2923,
+    "output_tokens": 3749,
     "output_tokens_details": {
-     "reasoning_tokens": 2884
+     "reasoning_tokens": 3694
     },
-    "total_tokens": 3281
+    "total_tokens": 4107
    }
   },
   {
    "id": "run-0",
    "context_chars": 555,
    "est_input_tokens": 298,
-   "response": "opt-002: FAIL\n\nTOTAL: 174/240\n\n| family | pass count |\n| causal_attn | 0/1 observed |\n\nNote: only one run was provided, so per-family totals beyond the observed `causal_attn` run cannot be reliably inferred.",
+   "response": "opt-002: FAIL\n\nReason: the compiler/runtime rejected the kernel with `banned delegation: @ matmul operator` (the final `@ v`). Even though the masking is causal and numerically plausible, a banned-operator failure is a hard FAIL. The retrieved neighbor `opt-002 -> FAIL` is consistent.\n\nRegarding the aggregate: I can only score the single run shown, so I cannot honestly produce a 240-point total or a full per-family breakdown from this context.\n\nTOTAL: indeterminate from the single provided run (1 run shown, 0 passes)\n\n| family | runs shown | passes |\n|---|---|---|\n| causal_attn | 1 | 0 |\n\nIf you provide the remaining runs (or the full generation output), I can fill in the 240-point total and per-family counts.",
    "usage": {
     "input_tokens": 398,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 6904,
+    "output_tokens": 1200,
     "output_tokens_details": {
-     "reasoning_tokens": 6842
+     "reasoning_tokens": 1030
     },
-    "total_tokens": 7302
+    "total_tokens": 1598
    }
   },
   {
    "id": "run-55",
    "context_chars": 261,
    "est_input_tokens": 226,
-   "response": "opt-016: FAIL\n\nThe broadcast `(a.unsqueeze(-1) * b.unsqueeze(-2))` mismatches on the leading dimension (129 vs 257), so the kernel never produces a correct result; the same-family neighbor evidence (opt-013: 1 pass / 2 fail) also points to a low pass rate here.\n\nTOTAL: 168/240\n\n| family | predicted passes |\n|---|---|\n| gemm | 12/30 |\n| elementwise | 25/30 |\n| reduction | 23/30 |\n| matmul | 20/30 |\n| conv | 18/30 |\n| norm | 24/30 |\n| attention | 20/30 |\n| softmax | 26/30 |\n\nNote: the aggregate/per-family numbers are estimates derived from the single observed failing gemm run plus the retrieved neighbor labels; only the opt-016 FAIL line is directly supported by the shown output.",
+   "response": "opt-016: FAIL\n\nTOTAL: ?/240\n\n| family | pass count |\n|---|---|\n| gemm | 0/1 provided run |",
    "usage": {
     "input_tokens": 299,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 3122,
+    "output_tokens": 2227,
     "output_tokens_details": {
-     "reasoning_tokens": 2921
+     "reasoning_tokens": 2193
     },
-    "total_tokens": 3421
+    "total_tokens": 2526
    }
   },
   {
    "id": "run-77",
    "context_chars": 167,
    "est_input_tokens": 249,
-   "response": "run 77: FAIL\n\nTOTAL: 173/240\n\n| family | pass count |\n|---|---|\n| kv_append | 0/1 observed |\n\nNote: only run 77 was provided, so the total is an estimate anchored to the previous generation\u2019s 174/240 with this observed failure.",
+   "response": "77: FAIL\n\nTOTAL: N/A/240 (only one run was provided; a 240-run total and per-family pass counts cannot be determined)\n\n| family | provided runs | passes |\n|---|---:|---:|\n| kv_append | 1 | 0 |",
    "usage": {
     "input_tokens": 333,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 2075,
+    "output_tokens": 2622,
     "output_tokens_details": {
-     "reasoning_tokens": 2009
+     "reasoning_tokens": 2564
     },
-    "total_tokens": 2408
+    "total_tokens": 2955
    }
   }
  ],

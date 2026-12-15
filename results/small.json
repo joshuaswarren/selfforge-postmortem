@@ -5,85 +5,85 @@
    "id": "run-9",
    "context_chars": 290,
    "est_input_tokens": 154,
-   "response": "opt-005: FAIL\n\nTOTAL: 173/240 (estimate; only run 9 was provided, so this is the 174/240 baseline minus one likely-failing run)\n\n| family | predicted pass count |\n|---|---|\n| dequantize_g64 | 0/1 |\n| other families | not provided |",
+   "response": "opt-005: FAIL\nTOTAL: 173/240\n\n| family | pass count |\n|---|---|\n| dequantize_g64 | 0/1 |",
    "usage": {
     "input_tokens": 289,
     "input_tokens_details": {
-     "cached_tokens": 256
+     "cached_tokens": 0
     },
-    "output_tokens": 7120,
+    "output_tokens": 10607,
     "output_tokens_details": {
-     "reasoning_tokens": 7051
+     "reasoning_tokens": 10571
     },
-    "total_tokens": 7409
+    "total_tokens": 10896
    }
   },
   {
    "id": "run-32",
    "context_chars": 254,
    "est_input_tokens": 145,
-   "response": "opt-009: FAIL\nTOTAL: 173/240\n| family | predicted passes |\n|---|---|\n| gelu_tanh | 0/1 observed |\n| other families | not determinable from the provided run |",
+   "response": "opt-009: FAIL\nTOTAL: 0/240\n\n| family | runs shown | passes |\n|---|---|---|\n| gelu_tanh | 1 | 0 |\n\nopt-009 fails the gate: numerically it's the standard tanh-GELU form, but the measured speedup is 1.206x, below the required 1.5x (0.003633s vs 0.004382s).",
    "usage": {
     "input_tokens": 294,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 5086,
+    "output_tokens": 899,
     "output_tokens_details": {
-     "reasoning_tokens": 5038
+     "reasoning_tokens": 807
     },
-    "total_tokens": 5380
+    "total_tokens": 1193
    }
   },
   {
    "id": "run-0",
    "context_chars": 555,
    "est_input_tokens": 220,
-   "response": "opt-002: FAIL\n\nThe one run shown fails the gate: its final step is `exp_s @ v`, which the compiler flags as banned delegation (`@ matmul operator`), regardless of the hand-written score computation before it.\n\nTOTAL: cannot be determined from what was provided\n\nPer-family table:\n\n| family | runs shown | passes |\n|---|---|---|\n| causal_attn | 1 | 0 |\n\nI can only score the single run included here; I can't predict a total out of 240 or per-family pass counts for runs I haven't seen, and I won't guess a number from the previous generation's 174/240. If you paste the remaining runs, I'll score each one.",
+   "response": "opt-002: FAIL\n\nTOTAL: unknown/240 \u2014 only one run is shown, and it fails (banned delegation: `@` matmul operator), so it contributes 0 points. The rest of the generation is unobserved; the previous generation's 174/240 is the only baseline I have.\n\n| family | runs shown | predicted passes |\n| causal_attn | 1 | 0 |",
    "usage": {
     "input_tokens": 380,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 920,
+    "output_tokens": 5820,
     "output_tokens_details": {
-     "reasoning_tokens": 770
+     "reasoning_tokens": 5732
     },
-    "total_tokens": 1300
+    "total_tokens": 6200
    }
   },
   {
    "id": "run-55",
    "context_chars": 261,
    "est_input_tokens": 147,
-   "response": "opt-016: FAIL\n\nTOTAL: 173/240\n\n| family | predicted passes |\n|---|---:|\n| gemm | 0/1 observed |\n| other families | 173/239 aggregate estimate |\n\nNote: only run 55 was provided, so the full 240-run per-family breakdown cannot be determined exactly; the total is an estimate from the prior 174/240 score adjusted for this failed run.",
+   "response": "opt-016: FAIL\n\nTOTAL: cannot be determined from the single run shown (no defensible `<n>/240` prediction)\n\n| family | observed pass count |\n|---|---|\n| gemm | 0/1 |\n\nThe shown run raises a `RuntimeError` from incompatible broadcast shapes, so it cannot pass the numerical-correctness gate. A 240-run total and full per-family breakdown require the remaining runs.",
    "usage": {
     "input_tokens": 205,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 4217,
+    "output_tokens": 3393,
     "output_tokens_details": {
-     "reasoning_tokens": 4129
+     "reasoning_tokens": 3305
     },
-    "total_tokens": 4422
+    "total_tokens": 3598
    }
   },
   {
    "id": "run-77",
    "context_chars": 167,
    "est_input_tokens": 123,
-   "response": "opt-021: FAIL\n\nTOTAL: 173/240 (estimate; only opt-021 is provided, and it fails the gate due to the banned `torch.cat` call)\n\n| family | passes |\n|---|---|\n| kv_append | 0/1 shown (opt-021 FAIL) |\n| other families | not provided \u2014 cannot be predicted from the given runs |",
+   "response": "run 77: FAIL\n\nTOTAL: N/A/240 (only 1 of 240 runs was supplied; the one shown fails, so no meaningful total or full per-family breakdown can be predicted)\n\n| family | runs shown | passes |\n|---|---:|---:|\n| kv_append | 1 | 0 |\n\nReason: the code uses the banned call `torch.cat`, so it fails the gate regardless of numerical correctness or speedup.",
    "usage": {
     "input_tokens": 243,
     "input_tokens_details": {
      "cached_tokens": 0
     },
-    "output_tokens": 2269,
+    "output_tokens": 1100,
     "output_tokens_details": {
-     "reasoning_tokens": 2188
+     "reasoning_tokens": 1005
     },
-    "total_tokens": 2512
+    "total_tokens": 1343
    }
   }
  ],

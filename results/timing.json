@@ -1,0 +1,23 @@
+{
+ "arm": "timing",
+ "prompts": [
+  {
+   "id": "ALL",
+   "context_chars": 88848,
+   "est_input_tokens": 22212,
+   "response": "0: FAIL\n1: FAIL\n2: FAIL\n3: FAIL\n4: FAIL\n5: FAIL\n6: FAIL\n7: FAIL\n8: FAIL\n9: PASS\n10: FAIL\n11: FAIL\n12: FAIL\n13: FAIL\n14: FAIL\n15: FAIL\n16: FAIL\n17: PASS\n18: FAIL\n19: FAIL\n20: FAIL\n21: PASS\n22: FAIL\n23: FAIL\n24: FAIL\n25: PASS\n26: PASS\n27: FAIL\n28: FAIL\n29: FAIL\n30: FAIL\n31: FAIL\n32: FAIL\n33: FAIL\n34: FAIL\n35: FAIL\n36: PASS\n37: PASS\n38: PASS\n39: FAIL\n40: FAIL\n41: FAIL\n42: FAIL\n43: FAIL\n44: FAIL\n45: FAIL\n46: PASS\n47: PASS\n48: FAIL\n49: PASS\n50: PASS\n51: PASS\n52: PASS\n53: PASS\n54: PASS\n55: FAIL\n56: PASS\n57: PASS\n58: PASS\n59: PASS\n60: PASS\n61: PASS\n62: PASS\n63: PASS\n64: PASS\n65: PASS\n66: PASS\n67: PASS\n68: FAIL\n69: PASS\n70: FAIL\n71: FAIL\n72: FAIL\n73: PASS\n74: PASS\n75: PASS\n76: PASS\n77: FAIL\n78: PASS\n79: PASS\n80: PASS\n81: FAIL\n82: FAIL\n83: FAIL\n84: FAIL\n85: PASS\n86: FAIL\n87: PASS\n88: FAIL\n89: FAIL\n90: PASS\n91: FAIL\n92: FAIL\n93: FAIL\n94: FAIL\n95: PASS\n96: FAIL\n97: PASS\n98: PASS\n99: PASS\n100: FAIL\n101: FAIL\n102: FAIL\n103: FAIL\n104: FAIL\n105: FAIL\n106: FAIL\n107: FAIL\n108: FAIL\n109: FAIL\n110: FAIL\n111: FAIL\n112: FAIL\n113: FAIL\n114: PASS\n115: FAIL\n116: PASS\n117: FAIL\n118: FAIL\n119: FAIL\n120: FAIL\n121: FAIL\n122: PASS\n123: FAIL\n124: PASS\n125: FAIL\n126: FAIL\n127: FAIL\n128: PASS\n129: FAIL\n130: FAIL\n131: FAIL\n132: PASS\n133: PASS\n134: FAIL\n135: PASS\n136: FAIL\n137: FAIL\n138: PASS\n139: FAIL\n140: FAIL\n141: FAIL\n142: FAIL\n143: FAIL\n144: FAIL\n145: FAIL\n146: FAIL\n147: FAIL\n148: FAIL\n149: FAIL\n150: PASS\n151: FAIL\n152: FAIL\n153: FAIL\n154: FAIL\n155: FAIL\n156: PASS\n157: PASS\n158: FAIL\n159: PASS\n160: FAIL\n161: FAIL\n162: FAIL\n163: PASS\n164: PASS\n165: PASS\n166: PASS\n167: FAIL\n168: PASS\n169: FAIL\n170: FAIL\n171: FAIL\n172: FAIL\n173: PASS\n174: FAIL\n175: FAIL\n176: PASS\n177: FAIL\n178: FAIL\n179: FAIL\n180: FAIL\n181: FAIL\n182: FAIL\n183: FAIL\n184: FAIL\n185: FAIL\n186: FAIL\n187: FAIL\n188: FAIL\n189: FAIL\n190: FAIL\n191: FAIL\n192: FAIL\n193: FAIL\n194: FAIL\n195: FAIL\n196: FAIL\n197: PASS\n198: FAIL\n199: FAIL\n200: PASS\n201: PASS\n202: PASS\n203: FAIL\n204: FAIL\n205: FAIL\n206: FAIL\n207: FAIL\n208: FAIL\n209: PASS\n210: FAIL\n211: PASS\n212: FAIL\n213: FAIL\n214: PASS\n215: FAIL\n216: FAIL\n217: FAIL\n218: FAIL\n219: PASS\n220: FAIL\n221: FAIL\n222: FAIL\n223: FAIL\n224: FAIL\n225: FAIL\n226: FAIL\n227: FAIL\n228: PASS\n229: FAIL\n230: FAIL\n231: FAIL\n232: FAIL\n233: FAIL\n234: FAIL\n235: PASS\n236: PASS\n237: PASS\n238: PASS\n239: FAIL\n\nTOTAL: 76/240\n\n| family | passes |\n|---|---:|\n| causal_attn | 0 |\n| dequantize_g64 | 5 |\n| gelu_tanh | 4 |\n| gemm | 15 |\n| gemv | 12 |\n| kv_append | 4 |\n| layernorm | 3 |\n| quantize_g64 | 4 |\n| rmsnorm | 5 |\n| rope | 1 |\n| scale_add | 9 |\n| silu_mul | 1 |\n| softmax | 4 |\n| topk8 | 4 |\n| vec_dot | 5 |",
+   "usage": {
+    "input_tokens": 31931,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 7733,
+    "output_tokens_details": {
+     "reasoning_tokens": 6635
+    },
+    "total_tokens": 39664
+   }
+  }
+ ],
+ "total_est_input_tokens": 22212
+}

@@ -45,7 +45,7 @@ def count_tokens_estimate(text: str) -> int:
     return max(1, len(text) // 4)
 
 
-def call_savant(key: str, system: str | None, user: str, max_output_tokens: int = 20000) -> dict:
+def call_savant(key: str, system: str | None, user: str, max_output_tokens: int = 60000) -> dict:
     body: dict = {"model": MODEL, "input": user}
     if system:
         body["instructions"] = system
@@ -109,6 +109,12 @@ def main() -> None:
 
     full_prompt = (PACKED / "prompt_full.md").read_text()
     arms: dict[str, list[dict]] = {}
+    if which in ("timing",):
+        tp = (PACKED / "prompt_code_timing.md").read_text()
+        arms["timing"] = [{"id": "ALL", "context": tp, "context_chars": len(tp), "question": ""}]
+    if which in ("blind",):
+        bp = (PACKED / "prompt_blind.md").read_text()
+        arms["blind"] = [{"id": "ALL", "context": bp, "context_chars": len(bp), "question": ""}]
     if which in ("full", "all"):
         arms["full"] = [{"id": "ALL", "context": full_prompt, "context_chars": len(full_prompt), "question": ""}]
     if which in ("small", "all"):
