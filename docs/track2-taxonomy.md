@@ -56,9 +56,11 @@ The executable source of the results is `scripts/apply_rules.py`; per-generation
 
 The retry with a larger output budget returned a real Savant taxonomy
 (`results/taxonomy.json`, 27,612 input / 21,541 output tokens): 76 clean
-wins, 114 speed-limited near-misses (fail on <1.5x but counted pass by the
-gate), 6 banned-delegation, 13 correctness, 31 execution. The actionable
-fraction: 47.5% of all "fails" are near-miss speed cases, not broken code.
+wins, 113 speed-limited near-misses (fail on <1.5x but counted pass by the
+gate), 6 banned-delegation, 13 correctness, 31 execution. (Savant's own
+summary line counted 190/50 vs the true 189/51 - an off-by-one worth
+reporting honestly.) The actionable fraction: ~47% of all "fails" are
+near-miss speed cases, not broken code.
 
 A prospective source-only classifier was added to `apply_rules.py`
 (`predict_source_only`): banned-delegation patterns
@@ -66,18 +68,18 @@ A prospective source-only classifier was added to `apply_rules.py`
 predicts pass. It uses only `source` - no `reason`, no timing - so it is a
 genuinely pre-gate rule:
 
-| Generation | source_only acc | majority acc | delta |
-|---|---:|---:|---:|
-| Gen-3.2 | 0.808 | 0.787 | +2.1pt |
-| g33 | 0.696 | 0.692 | +0.4pt |
-| g331 | 0.770 | 0.736 | +3.4pt |
-| g34 | 0.797 | 0.768 | +2.9pt |
+Measured honestly (McNemar exact test on discordant
+pairs vs the majority baseline; fail-call counts are small by design):
 
-Two honest numbers stand out: (a) the six-pattern filter beats the
-majority baseline on every generation, and (b) it also beats Savant's
-full-context per-run accuracy on Gen-3.2 (0.808 vs 0.529) - for
-pre-gate triage, the taxonomy's banned-delegation family is better caught
-by a regex than by a 25K-token read.
+| Generation | source_only acc | majority | fail calls | rules>base | base>rules | exact p |
+|---|---:|---:|---:|---:|---:|---:|
+| Gen-3.2 (in-sample) | 0.808 | 0.787 | 5 | 5 | 0 | 0.063 |
+| g33 | 0.696 | 0.692 | 3 | 2 | 1 | 1.00 |
+| g331 | 0.770 | 0.736 | 8 | 8 | 0 | 0.008 |
+| g34 | 0.797 | 0.768 | 7 | 7 | 0 | 0.016 |
+
+Significant on two of three held-out generations, null on g33 (a 1-run
+margin); Gen-3.2 is in-sample since the patterns were mined from it.
 
 The earlier `reason`-keyed rule stays in the table above with its
 label-revealing caveat; it measures record classification, not prediction.

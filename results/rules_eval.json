@@ -1,6 +1,7 @@
 {
   "positive_class": "gate_pass",
-  "rule": "reason startswith 'speedup' => pass; other nonempty reason => fail; empty reason => pass",
+  "source_only_rule": "banned-delegation patterns in source (cat/stack/pad/matmul/@/bmm/einsum) => fail; else pass",
+  "reason_rule_note": "the 'rules' method reads the post-gate reason field and is label-revealing; source_only_rules is the prospective one",
   "baseline": "majority gate class within each generation; ties predict pass",
   "generations": {
     "Gen-3.2": {
@@ -36,6 +37,13 @@
         "true_negative": 5,
         "false_negative": 0
       },
+      "source_only_vs_majority_mcnemar": {
+        "discordant": 5,
+        "rules_better": 5,
+        "baseline_better": 0,
+        "exact_p": 0.0625
+      },
+      "source_only_fail_calls": 5,
       "gate_passes": 189,
       "gate_fails": 51
     },
@@ -72,6 +80,13 @@
         "true_negative": 2,
         "false_negative": 1
       },
+      "source_only_vs_majority_mcnemar": {
+        "discordant": 3,
+        "rules_better": 2,
+        "baseline_better": 1,
+        "exact_p": 1.0
+      },
+      "source_only_fail_calls": 3,
       "gate_passes": 166,
       "gate_fails": 74
     },
@@ -108,6 +123,13 @@
         "true_negative": 8,
         "false_negative": 0
       },
+      "source_only_vs_majority_mcnemar": {
+        "discordant": 8,
+        "rules_better": 8,
+        "baseline_better": 0,
+        "exact_p": 0.0078
+      },
+      "source_only_fail_calls": 8,
       "gate_passes": 176,
       "gate_fails": 63
     },
@@ -144,6 +166,13 @@
         "true_negative": 7,
         "false_negative": 0
       },
+      "source_only_vs_majority_mcnemar": {
+        "discordant": 7,
+        "rules_better": 7,
+        "baseline_better": 0,
+        "exact_p": 0.0156
+      },
+      "source_only_fail_calls": 7,
       "gate_passes": 182,
       "gate_fails": 55
     }

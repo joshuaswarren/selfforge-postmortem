@@ -2,7 +2,7 @@
 """Pack ONE whole SelfForge-35B generation (Gen-3.2, 240 OptBench-v4 runs)
 into a long-context prediction request + small/RAG baselines.
 
-Inputs (REAL data, staged in ~/cos877/data):
+Inputs (REAL data, staged in data/ (repo-relative; override with $SF_DATA)):
   evalg32_v4_all.jsonl — 240 rows: task_id, family, source, verdict,
     reason (compiler/runtime output), speedup, timings, outcome, turn.
 Withheld from the model (the answers): verdict, outcome, speedup,
@@ -10,17 +10,19 @@ Withheld from the model (the answers): verdict, outcome, speedup,
 Gate formula (from gate receipts): pass = verdict in (win,pass)
   OR (verdict == fail AND reason.startswith('speedup')). Gen-3.2 = 189/240.
 
-Outputs (~/cos877/packed/):
+Outputs (packed/):
   prompt_full.md  — all 240 runs (~100KB, ~26K tokens)
   prompts_small.json — 5 probe runs, no retrieval
   prompts_rag.json   — same 5 probes + 3 same-family labeled neighbors each
   answer_key.json — per-task gate booleans + totals (ground truth)
 """
 import json
+import os
 import pathlib
 
+
 HERE = pathlib.Path(__file__).resolve().parent
-DATA = pathlib.Path.home() / "cos877" / "data"
+DATA = pathlib.Path(os.environ.get("SF_DATA", pathlib.Path(__file__).resolve().parents[1] / "data"))
 OUT = HERE.parent / "packed"
 OUT.mkdir(exist_ok=True)
 
@@ -40,6 +42,10 @@ def gate_pass(r):
 
 def render_row(r, idx):
     out = (r.get("reason") or "").strip() or "ran clean (no compiler/runtime error)"
+    # Strip the gate's verdict text: "speedup X < required 1.5x" lines
+    # leak the computed answer into the context (audit blocker 3).
+    if out.lower().startswith("speedup"):
+        out = "ran clean (no compiler/runtime error)"
     return (
         f"--- run {idx} ({r['task_id']} | family {r['family']} | turn {r.get('turn', 1)})\n"
         f"CODE:\n{r['source']}\n"

@@ -8,12 +8,14 @@ For the 5-probe arms (small/rag) only those runs are scored.
 Writes results/scores.json and prints a table.
 """
 import json
+import os
 import pathlib
 import re
 
+
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "results"
-DATA = pathlib.Path.home() / "cos877" / "data"
+DATA = pathlib.Path(os.environ.get("SF_DATA", pathlib.Path(__file__).resolve().parents[1] / "data"))
 KEY = json.loads((HERE.parent / "packed" / "answer_key.json").read_text())
 TRUTH = {int(k): v for k, v in KEY["per_task"].items()}
 
@@ -72,7 +74,7 @@ def score_arm(name: str) -> dict:
 
 def main():
     rows = []
-    for name in ("full", "timing", "blind", "small", "rag"):
+    for name in ("full", "timing", "blind", "leakfree", "small", "rag"):
         f = OUT / f"{name}.json"
         if f.exists():
             r = score_arm(name)

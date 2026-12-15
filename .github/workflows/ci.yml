@@ -1,0 +1,24 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  clean-clone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: pack + score + rules + charts on shipped data
+        run: |
+          python3 scripts/pack_generation.py
+          python3 scripts/pack_track1.py
+          python3 scripts/score.py
+          python3 scripts/apply_rules.py
+          python3 scripts/make_charts.py
+      - name: dry-run must not mutate committed results
+        run: |
+          python3 scripts/run_savant.py --arm=full --dry-run
+          git diff --exit-code results/ || (echo "dry-run mutated results" && exit 1)
+      - name: demo runs end-to-end
+        run: bash demo/demo.sh

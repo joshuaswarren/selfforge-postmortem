@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Pack the full Gen-3.2 corpus for a taxonomy request."""
 import json
+import os
 import pathlib
 
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DATA = pathlib.Path.home() / "cos877" / "data" / "evalg32_v4_all.jsonl"
+DATA = pathlib.Path(os.environ.get("SF_DATA", pathlib.Path(__file__).resolve().parents[1] / "data")) / "evalg32_v4_all.jsonl"
 FIELDS = ("task_id", "family", "source", "reason", "verdict", "outcome")
 
 

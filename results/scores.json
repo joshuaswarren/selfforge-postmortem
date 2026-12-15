@@ -37,6 +37,17 @@
    "input_tokens": 17639
   },
   {
+   "arm": "leakfree",
+   "predicted_runs": 240,
+   "scored": 240,
+   "accuracy": 0.5292,
+   "accuracy_strict": 1.0,
+   "predicted_total": 76,
+   "pred_pass_count": 76,
+   "actual_total": 189,
+   "input_tokens": 27850
+  },
+  {
    "arm": "small",
    "predicted_runs": 5,
    "scored": 5,

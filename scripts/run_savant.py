@@ -91,8 +91,13 @@ def run_arm(key: str | None, name: str, prompts: list[dict], dry_run: bool) -> d
             print(f"  {p['id']}: usage={json.dumps(u)}")
         results.append(entry)
     summary = {"arm": name, "prompts": results, "total_est_input_tokens": total_in_est}
-    (OUT / f"{name}.json").write_text(json.dumps(summary, indent=1))
-    print(f"arm {name}: est_input_tokens~{total_in_est} -> results/{name}.json")
+    if dry_run:
+        # Never overwrite committed live evidence on a dry run.
+        print(f"arm {name}: DRY RUN - nothing written "
+              f"(would send {len(prompts)} prompts, ~{total_in_est} input tokens)")
+    else:
+        (OUT / f"{name}.json").write_text(json.dumps(summary, indent=1))
+        print(f"arm {name}: est_input_tokens~{total_in_est} -> results/{name}.json")
     return summary
 
 
@@ -115,6 +120,9 @@ def main() -> None:
     if which in ("blind",):
         bp = (PACKED / "prompt_blind.md").read_text()
         arms["blind"] = [{"id": "ALL", "context": bp, "context_chars": len(bp), "question": ""}]
+    if which in ("leakfree",):
+        lp = (PACKED / "prompt_leakfree.md").read_text()
+        arms["leakfree"] = [{"id": "ALL", "context": lp, "context_chars": len(lp), "question": ""}]
     if which in ("full", "all"):
         arms["full"] = [{"id": "ALL", "context": full_prompt, "context_chars": len(full_prompt), "question": ""}]
     if which in ("small", "all"):

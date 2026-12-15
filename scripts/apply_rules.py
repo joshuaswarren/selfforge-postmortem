@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Evaluate transparent source/reason triage rules using only Python stdlib."""
 import json
+import os
 import pathlib
+import re
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DATA = pathlib.Path.home() / "cos877" / "data"
+DATA = pathlib.Path(os.environ.get("SF_DATA", pathlib.Path(__file__).resolve().parents[1] / "data"))
 FILES = {"Gen-3.2": "evalg32_v4_all.jsonl", "g33": "g33-eval-all.jsonl",
          "g331": "g331-eval-all.jsonl", "g34": "g34-eval-all.jsonl"}
 
@@ -57,8 +60,27 @@ def metrics(labels, predictions):
             "true_positive": tp, "false_positive": fp, "true_negative": tn, "false_negative": fn}
 
 
+def mcnemar(labels, preds_a, preds_b):
+    """Exact McNemar test: discordant counts b01 (a right, b wrong) and
+    b10 (a wrong, b right); two-sided exact binomial p under p=0.5, plus
+    Wilson 95% CI for the accuracy difference (on discordant share)."""
+    import math
+    b01 = sum(1 for y, pa, pb in zip(labels, preds_a, preds_b) if pa == y and pb != y)
+    b10 = sum(1 for y, pa, pb in zip(labels, preds_a, preds_b) if pa != y and pb == y)
+    n = b01 + b10
+    if n == 0:
+        return {"discordant": 0, "a_better": 0, "b_better": 0, "p": 1.0}
+    k = min(b01, b10)
+    # two-sided exact binomial tail at p=0.5
+    p = min(1.0, 2.0 * sum(math.comb(n, i) for i in range(0, k + 1)) / (2 ** n))
+    return {"discordant": n, "rules_better": b01, "baseline_better": b10,
+            "exact_p": round(p, 4)}
+
+
 def evaluate():
-    output = {"positive_class": "gate_pass", "rule": "reason startswith 'speedup' => pass; other nonempty reason => fail; empty reason => pass",
+    output = {"positive_class": "gate_pass",
+              "source_only_rule": "banned-delegation patterns in source (cat/stack/pad/matmul/@/bmm/einsum) => fail; else pass",
+              "reason_rule_note": "the 'rules' method reads the post-gate reason field and is label-revealing; source_only_rules is the prospective one",
               "baseline": "majority gate class within each generation; ties predict pass", "generations": {}}
     for generation, filename in FILES.items():
         rows = [json.loads(line) for line in (DATA / filename).open()]
@@ -70,6 +92,8 @@ def evaluate():
         output["generations"][generation] = {"rows": len(rows), "excluded_unknown_labels": len(rows) - len(labels),
             "rules": metrics(labels, preds), "majority_baseline": metrics(labels, [majority] * len(labels)),
             "source_only_rules": metrics(labels, source_preds),
+            "source_only_vs_majority_mcnemar": mcnemar(labels, source_preds, [majority] * len(labels)),
+            "source_only_fail_calls": sum(1 for p in source_preds if not p),
             "gate_passes": positives, "gate_fails": len(labels) - positives}
     return output
 
@@ -79,7 +103,7 @@ def main():
     (ROOT / "results" / "rules_eval.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"{'generation':<12} {'method':<18} {'precision':>10} {'recall':>10} {'accuracy':>10}")
     for gen, methods in result["generations"].items():
-        for name, m in (("rules", methods["rules"]), ("source_only", methods["source_only_rules"]), ("majority", methods["majority_baseline"])):
+        for name, m in (("rules(leaky)", methods["rules"]), ("source_only", methods["source_only_rules"]), ("majority", methods["majority_baseline"])):
             print(f"{gen:<12} {name:<18} {m['precision']:>10.3f} {m['recall']:>10.3f} {m['accuracy']:>10.3f}")
 
 

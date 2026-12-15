@@ -218,19 +218,19 @@ def forward(q, s):
     groups = s.shape[1]
     gsz = q.shape[1] // groups
     return (q.view(rows, groups, gsz) * s).view(rows, groups * gsz)
-COMPILER/RUNTIME OUTPUT: speedup 1.135x < required 1.5x vs bench (0.002231s vs 0.002532s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 19 (opt-005 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
     rows = q.shape[0]
     return (q.reshape(rows, -1, 64) * s).reshape(rows, -1)
-COMPILER/RUNTIME OUTPUT: speedup 1.177x < required 1.5x vs bench (0.002442s vs 0.002875s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 20 (opt-006 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
     rows = q.shape[0]
     return (q.reshape(rows, -1, 64) * s).reshape(rows, -1)
-COMPILER/RUNTIME OUTPUT: speedup 1.357x < required 1.5x vs bench (0.002976s vs 0.004039s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 21 (opt-006 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
@@ -242,19 +242,19 @@ CODE:
 def forward(q, s):
     rows = q.shape[0]
     return (q.reshape(rows, -1, 64) * s).reshape(rows, -1)
-COMPILER/RUNTIME OUTPUT: speedup 1.295x < required 1.5x vs bench (0.003233s vs 0.004186s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 23 (opt-007 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
     return (q.reshape(16, 32, 64) * s).reshape(16, 2048)
-COMPILER/RUNTIME OUTPUT: speedup 1.096x < required 1.5x vs bench (0.002993s vs 0.003280s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 24 (opt-006 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
     rows = q.shape[0]
     qg = q.reshape(rows, -1, 64)
     return (qg * s).reshape(rows, -1)
-COMPILER/RUNTIME OUTPUT: speedup 1.351x < required 1.5x vs bench (0.002912s vs 0.003935s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 25 (opt-007 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
@@ -272,18 +272,18 @@ CODE:
 def forward(q, s):
     rows, cols = q.shape
     return (q.reshape(rows, cols // 64, 64) * s).reshape(rows, cols)
-COMPILER/RUNTIME OUTPUT: speedup 0.832x < required 1.5x vs bench (0.002261s vs 0.001880s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 28 (opt-008 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s): return (q.reshape(q.shape[0], -1, 64) * s).reshape(q.shape)
-COMPILER/RUNTIME OUTPUT: speedup 1.174x < required 1.5x vs bench (0.002270s vs 0.002666s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 29 (opt-008 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
     rows = q.shape[0]
     g = q.reshape(rows, -1, 64)
     return (g * s[:, :, :]).reshape(rows, -1)
-COMPILER/RUNTIME OUTPUT: speedup 1.217x < required 1.5x vs bench (0.002315s vs 0.002817s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 30 (opt-008 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
@@ -292,34 +292,34 @@ def forward(q, s):
     qg = q.view(rows, groups, 64)
     qg.mul_(s)
     return qg.view(rows, cols)
-COMPILER/RUNTIME OUTPUT: speedup 1.209x < required 1.5x vs bench (0.003683s vs 0.004455s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 31 (opt-008 | family dequantize_g64 | turn 1)
 CODE:
 def forward(q, s):
     rows = q.shape[0]
     return (q.reshape(rows, -1, 64) * s[:, :, 0].reshape(rows, -1, 1)).reshape(rows, -1)
-COMPILER/RUNTIME OUTPUT: speedup 1.235x < required 1.5x vs bench (0.003379s vs 0.004173s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 32 (opt-009 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     c = 0.7978845608 * (x + 0.044715 * x * x * x)
     return 0.5 * x * (1.0 + torch.tanh(c))
-COMPILER/RUNTIME OUTPUT: speedup 1.206x < required 1.5x vs bench (0.003633s vs 0.004382s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 33 (opt-009 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608028654 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 1.349x < required 1.5x vs bench (0.003330s vs 0.004491s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 34 (opt-009 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 0.835x < required 1.5x vs bench (0.004127s vs 0.003447s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 35 (opt-009 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608028654 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 1.137x < required 1.5x vs bench (0.002289s vs 0.002603s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 36 (opt-010 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
@@ -339,27 +339,27 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 1.479x < required 1.5x vs bench (0.002936s vs 0.004344s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 40 (opt-011 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 1.025x < required 1.5x vs bench (0.003035s vs 0.003110s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 41 (opt-011 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 1.003x < required 1.5x vs bench (0.003268s vs 0.003279s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 42 (opt-011 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608028654 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 0.997x < required 1.5x vs bench (0.003020s vs 0.003010s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 43 (opt-011 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 0.733x < required 1.5x vs bench (0.001751s vs 0.001284s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 44 (opt-012 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
@@ -368,7 +368,7 @@ COMPILER/RUNTIME OUTPUT: AttributeError: 'float' object has no attribute 'sqrt'
 --- run 45 (opt-012 | family gelu_tanh | turn 1)
 CODE:
 def forward(x): return 0.5 * x * (1.0 + torch.tanh(0.7978845608 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 1.185x < required 1.5x vs bench (0.002302s vs 0.002727s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 46 (opt-012 | family gelu_tanh | turn 1)
 CODE:
 def forward(x):
@@ -382,7 +382,7 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(x):
     return 0.5 * x * (1.0 + torch.tanh(0.7978845608 * (x + 0.044715 * x * x * x)))
-COMPILER/RUNTIME OUTPUT: speedup 1.099x < required 1.5x vs bench (0.007465s vs 0.008205s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 49 (opt-013 | family gemm | turn 1)
 CODE:
 def forward(a, b):
@@ -476,7 +476,7 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(w, x):
     return torch.sum(w * x.unsqueeze(0), dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.214x < required 1.5x vs bench (0.010117s vs 0.012283s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 69 (opt-015 | family gemm | turn 1)
 CODE:
 def forward(a, b):
@@ -486,17 +486,17 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(w, x):
     return (w * x[None, :]).sum(1)
-COMPILER/RUNTIME OUTPUT: speedup 1.069x < required 1.5x vs bench (0.010698s vs 0.011434s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 71 (opt-019 | family gemv | turn 1)
 CODE:
 def forward(w, x):
     return torch.sum(w * x[None, :], dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.046x < required 1.5x vs bench (0.011615s vs 0.012146s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 72 (opt-019 | family gemv | turn 1)
 CODE:
 def forward(w, x):
     return (w * x[None, :]).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.242x < required 1.5x vs bench (0.009450s vs 0.011734s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 73 (opt-015 | family gemm | turn 1)
 CODE:
 def forward(a, b):
@@ -543,7 +543,7 @@ def forward(k, k_new):
     out[..., :128, :] = k
     out[..., 128:129, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.093x < required 1.5x vs bench (0.002843s vs 0.003109s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 82 (opt-021 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -551,7 +551,7 @@ def forward(k, k_new):
     out[..., :k.shape[-2], :] = k
     out[..., k.shape[-2]:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.263x < required 1.5x vs bench (0.002872s vs 0.003627s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 83 (opt-021 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -559,7 +559,7 @@ def forward(k, k_new):
     out[..., :k.shape[2], :] = k
     out[..., k.shape[2]:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.097x < required 1.5x vs bench (0.003157s vs 0.003463s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 84 (opt-022 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -567,7 +567,7 @@ def forward(k, k_new):
     out[..., :k.shape[-2], :] = k
     out[..., k.shape[-2]:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.293x < required 1.5x vs bench (0.003303s vs 0.004270s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 85 (opt-022 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -583,7 +583,7 @@ def forward(k, k_new):
     out[..., :256, :] = k
     out[..., 256:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.463x < required 1.5x vs bench (0.002298s vs 0.003362s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 87 (opt-023 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -599,7 +599,7 @@ def forward(k, k_new):
     out[..., :k.shape[-2], :] = k
     out[..., k.shape[-2]:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.460x < required 1.5x vs bench (0.002345s vs 0.003425s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 89 (opt-023 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -624,7 +624,7 @@ def forward(k, k_new):
     out[..., :s, :] = k
     out[..., s:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.115x < required 1.5x vs bench (0.004451s vs 0.004962s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 92 (opt-024 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -632,7 +632,7 @@ def forward(k, k_new):
     out[..., :k.shape[-2], :] = k
     out[..., k.shape[-2]:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.149x < required 1.5x vs bench (0.004064s vs 0.004670s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 93 (opt-024 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -640,14 +640,14 @@ def forward(k, k_new):
     out[..., :k.shape[-2], :] = k
     out[..., k.shape[-2]:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.010x < required 1.5x vs bench (0.004601s vs 0.004645s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 94 (opt-025 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
     mean = x.mean(dim=-1, keepdim=True)
     var = ((x - mean) ** 2).mean(dim=-1, keepdim=True)
     return (x - mean) / torch.sqrt(var + 1e-5) * w + b
-COMPILER/RUNTIME OUTPUT: speedup 0.942x < required 1.5x vs bench (0.004260s vs 0.004011s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 95 (opt-023 | family kv_append | turn 1)
 CODE:
 def forward(k, k_new):
@@ -663,7 +663,7 @@ def forward(k, k_new):
     out[..., :k.shape[-2], :] = k
     out[..., k.shape[-2]:, :] = k_new
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.072x < required 1.5x vs bench (0.003949s vs 0.004234s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 97 (opt-025 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
@@ -691,42 +691,42 @@ def forward(x, w, b):
     mu = x.mean(-1, keepdim=True)
     var = ((x - mu) ** 2).mean(-1, keepdim=True)
     return (x - mu) * torch.rsqrt(var + 1e-5) * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.205x < required 1.5x vs bench (0.001062s vs 0.001280s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 101 (opt-026 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
     mu = x.mean(-1, keepdim=True)
     var = ((x - mu) ** 2).mean(-1, keepdim=True)
     return (x - mu) * torch.rsqrt(var + 1e-5) * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.127x < required 1.5x vs bench (0.001514s vs 0.001705s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 102 (opt-025 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
     mean = x.mean(-1, keepdim=True)
     var = ((x - mean) ** 2).mean(-1, keepdim=True)
     return (x - mean) / (var + 1e-5).sqrt() * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.159x < required 1.5x vs bench (0.001863s vs 0.002160s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 103 (opt-027 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
     mean = x.mean(-1, keepdim=True)
     var = ((x - mean) ** 2).mean(-1, keepdim=True)
     return (x - mean) / torch.sqrt(var + 1e-5) * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.118x < required 1.5x vs bench (0.002083s vs 0.002330s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 104 (opt-027 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
     mean = x.mean(-1, keepdim=True)
     var = ((x - mean) ** 2).mean(-1, keepdim=True)
     return (x - mean) / torch.sqrt(var + 1e-5) * w + b
-COMPILER/RUNTIME OUTPUT: speedup 0.832x < required 1.5x vs bench (0.001769s vs 0.001472s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 105 (opt-026 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
     mean = x.mean(-1, keepdim=True)
     var = ((x - mean) ** 2).mean(-1, keepdim=True)
     return (x - mean) * torch.rsqrt(var + 1e-5) * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.349x < required 1.5x vs bench (0.001532s vs 0.002067s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 106 (opt-027 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b): return (x - x.mean(-1, keepdim=True)) / (x.var(-1, keepdim=True) + 1e-5).sqrt() * w + b
@@ -748,7 +748,7 @@ def forward(x, w, b):
     mu = x.mean(-1, keepdim=True)
     var = ((x - mu) ** 2).mean(-1, keepdim=True)
     return (x - mu) / torch.sqrt(var + 1e-5) * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.079x < required 1.5x vs bench (0.002380s vs 0.002568s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 110 (opt-028 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
@@ -772,14 +772,14 @@ def forward(x, w, b):
     mean = x.mean(-1, keepdim=True)
     var = ((x - mean) ** 2).mean(-1, keepdim=True)
     return (x - mean) / (var + 1e-5).sqrt() * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.039x < required 1.5x vs bench (0.003027s vs 0.003145s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 113 (opt-028 | family layernorm | turn 1)
 CODE:
 def forward(x, w, b):
     mu = x.mean(dim=-1, keepdim=True)
     var = ((x - mu) ** 2).mean(dim=-1, keepdim=True)
     return (x - mu) / (var + 1e-5).sqrt() * w + b
-COMPILER/RUNTIME OUTPUT: speedup 1.108x < required 1.5x vs bench (0.002713s vs 0.003007s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 114 (opt-029 | family quantize_g64 | turn 1)
 CODE:
 def forward(x):
@@ -839,7 +839,7 @@ def forward(x):
     s = (g.abs().amax(-1, keepdim=True) / 7.0).clamp(min=1e-8)
     q = (g / s).round().clamp(-8, 7)
     return q
-COMPILER/RUNTIME OUTPUT: speedup 1.229x < required 1.5x vs bench (0.003202s vs 0.003935s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 121 (opt-031 | family quantize_g64 | turn 1)
 CODE:
 def forward(x):
@@ -847,7 +847,7 @@ def forward(x):
     amax = g.abs().amax(-1, keepdim=True).clamp(min=1e-8)
     s = amax / 7.0
     return torch.round(g / s).clamp(-8, 7)
-COMPILER/RUNTIME OUTPUT: speedup 1.281x < required 1.5x vs bench (0.003047s vs 0.003903s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 122 (opt-030 | family quantize_g64 | turn 1)
 CODE:
 def forward(x):
@@ -882,7 +882,7 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(x, w):
     return x * torch.rsqrt((x * x).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.303x < required 1.5x vs bench (0.000592s vs 0.000771s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 126 (opt-032 | family quantize_g64 | turn 1)
 CODE:
 def forward(x):
@@ -899,7 +899,7 @@ def forward(x, w):
     ms = x2.sum(-1, keepdim=True) / x.shape[-1]
     inv = (ms + 1e-6).pow(0.5).reciprocal()
     return x * inv * w
-COMPILER/RUNTIME OUTPUT: speedup 1.218x < required 1.5x vs bench (0.003267s vs 0.003980s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 128 (opt-032 | family quantize_g64 | turn 1)
 CODE:
 def forward(x):
@@ -916,12 +916,12 @@ def forward(x):
     s = amax / 7.0
     out = torch.where(s > 0, torch.round(x / s), torch.zeros_like(x)).clamp(-8, 7)
     return out
-COMPILER/RUNTIME OUTPUT: speedup 1.147x < required 1.5x vs bench (0.004113s vs 0.004719s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 130 (opt-033 | family rmsnorm | turn 1)
 CODE:
 def forward(x, w):
     return x * torch.rsqrt((x * x).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.091x < required 1.5x vs bench (0.004011s vs 0.004374s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 131 (opt-032 | family quantize_g64 | turn 1)
 CODE:
 def forward(x):
@@ -930,7 +930,7 @@ def forward(x):
     s = g.abs().amax(-1, keepdim=True) / 7.0
     s = torch.where(s > 0, s, torch.ones_like(s))
     return (g / s).round().clamp(-8, 7)
-COMPILER/RUNTIME OUTPUT: speedup 1.301x < required 1.5x vs bench (0.003572s vs 0.004649s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 132 (opt-034 | family rmsnorm | turn 1)
 CODE:
 def forward(x, w):
@@ -958,12 +958,12 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(x, w):
     return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.005x < required 1.5x vs bench (0.001278s vs 0.001284s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 137 (opt-035 | family rmsnorm | turn 1)
 CODE:
 def forward(x, w):
     return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.214x < required 1.5x vs bench (0.001007s vs 0.001222s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 138 (opt-035 | family rmsnorm | turn 1)
 CODE:
 def forward(x, w):
@@ -974,17 +974,17 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(x, w):
     return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.452x < required 1.5x vs bench (0.001017s vs 0.001476s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 140 (opt-036 | family rmsnorm | turn 1)
 CODE:
 def forward(x, w):
     return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.031x < required 1.5x vs bench (0.002708s vs 0.002794s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 141 (opt-036 | family rmsnorm | turn 1)
 CODE:
 def forward(x, w):
     return x * torch.rsqrt((x * x).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.017x < required 1.5x vs bench (0.002445s vs 0.002486s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 142 (opt-037 | family rope | turn 1)
 CODE:
 def forward(q, t):
@@ -998,7 +998,7 @@ CODE:
 def forward(x, w):
     ms = (x * x).mean(-1, keepdim=True)
     return x * torch.rsqrt(ms + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 1.030x < required 1.5x vs bench (0.002709s vs 0.002790s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 144 (opt-037 | family rope | turn 1)
 CODE:
 def forward(q, t):
@@ -1013,7 +1013,7 @@ COMPILER/RUNTIME OUTPUT: banned call: torch.cat
 CODE:
 def forward(x, w):
     return x * torch.rsqrt((x * x).mean(-1, keepdim=True) + 1e-6) * w
-COMPILER/RUNTIME OUTPUT: speedup 0.994x < required 1.5x vs bench (0.002489s vs 0.002474s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 146 (opt-037 | family rope | turn 1)
 CODE:
 def forward(q, t):
@@ -1208,7 +1208,7 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 167 (opt-042 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y): return x * s + y
-COMPILER/RUNTIME OUTPUT: speedup 1.447x < required 1.5x vs bench (0.001636s vs 0.002367s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 168 (opt-043 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y):
@@ -1217,20 +1217,20 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 169 (opt-043 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y): return x * s + y
-COMPILER/RUNTIME OUTPUT: speedup 1.024x < required 1.5x vs bench (0.001981s vs 0.002028s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 170 (opt-043 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y):
     return x * s + y
-COMPILER/RUNTIME OUTPUT: speedup 0.929x < required 1.5x vs bench (0.002357s vs 0.002190s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 171 (opt-043 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y): return x * s + y
-COMPILER/RUNTIME OUTPUT: speedup 1.185x < required 1.5x vs bench (0.001247s vs 0.001477s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 172 (opt-044 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y): return x * s + y
-COMPILER/RUNTIME OUTPUT: speedup 1.092x < required 1.5x vs bench (0.001282s vs 0.001400s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 173 (opt-044 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y):
@@ -1239,12 +1239,12 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 174 (opt-044 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y): return x * s + y
-COMPILER/RUNTIME OUTPUT: speedup 1.319x < required 1.5x vs bench (0.001861s vs 0.002455s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 175 (opt-044 | family scale_add | turn 1)
 CODE:
 def forward(x, s, y):
     return x * s + y
-COMPILER/RUNTIME OUTPUT: speedup 1.043x < required 1.5x vs bench (0.002324s vs 0.002423s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 176 (opt-045 | family silu_mul | turn 1)
 CODE:
 def forward(g, u):
@@ -1254,68 +1254,68 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(g, u):
     return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.395x < required 1.5x vs bench (0.000501s vs 0.000698s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 178 (opt-045 | family silu_mul | turn 1)
 CODE:
 def forward(g, u):
     return torch.sigmoid(g) * g * u
-COMPILER/RUNTIME OUTPUT: speedup 1.451x < required 1.5x vs bench (0.000637s vs 0.000924s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 179 (opt-046 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.097x < required 1.5x vs bench (0.000827s vs 0.000907s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 180 (opt-045 | family silu_mul | turn 1)
 CODE:
 def forward(g, u):
     return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.024x < required 1.5x vs bench (0.001313s vs 0.001345s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 181 (opt-046 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 0.971x < required 1.5x vs bench (0.001581s vs 0.001536s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 182 (opt-046 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.042x < required 1.5x vs bench (0.002751s vs 0.002867s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 183 (opt-046 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.009x < required 1.5x vs bench (0.002532s vs 0.002555s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 184 (opt-047 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.422x < required 1.5x vs bench (0.001042s vs 0.001482s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 185 (opt-047 | family silu_mul | turn 1)
 CODE:
 def forward(g, u):
     return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.108x < required 1.5x vs bench (0.001935s vs 0.002145s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 186 (opt-047 | family silu_mul | turn 1)
 CODE:
 def forward(g, u):
     return torch.sigmoid(g) * g * u
-COMPILER/RUNTIME OUTPUT: speedup 1.316x < required 1.5x vs bench (0.001754s vs 0.002308s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 187 (opt-048 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 0.909x < required 1.5x vs bench (0.001898s vs 0.001725s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 188 (opt-048 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.063x < required 1.5x vs bench (0.001998s vs 0.002124s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 189 (opt-048 | family silu_mul | turn 1)
 CODE:
 def forward(g, u):
     return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.001x < required 1.5x vs bench (0.002328s vs 0.002330s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 190 (opt-048 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 0.960x < required 1.5x vs bench (0.002018s vs 0.001936s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 191 (opt-047 | family silu_mul | turn 1)
 CODE:
 def forward(g, u): return g * torch.sigmoid(g) * u
-COMPILER/RUNTIME OUTPUT: speedup 1.206x < required 1.5x vs bench (0.002018s vs 0.002433s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 192 (opt-049 | family softmax | turn 1)
 CODE:
 def forward(x):
@@ -1327,7 +1327,7 @@ def forward(x):
     m = x.max(dim=-1, keepdim=True).values
     e = (x - m).exp()
     return e / e.sum(dim=-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.118x < required 1.5x vs bench (0.002219s vs 0.002480s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 194 (opt-050 | family softmax | turn 1)
 CODE:
 def forward(x):
@@ -1348,7 +1348,7 @@ def forward(x):
     m = x.max(dim=-1, keepdim=True).values
     e = torch.exp(x - m)
     return e / e.sum(dim=-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.039x < required 1.5x vs bench (0.002402s vs 0.002496s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 197 (opt-050 | family softmax | turn 1)
 CODE:
 def forward(x):
@@ -1364,7 +1364,7 @@ def forward(x):
     x_exp = torch.exp(x_shift)
     x_sum = x_exp.sum(dim=-1, keepdim=True)
     return x_exp / x_sum
-COMPILER/RUNTIME OUTPUT: speedup 1.349x < required 1.5x vs bench (0.003078s vs 0.004151s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 199 (opt-050 | family softmax | turn 1)
 CODE:
 def forward(x):
@@ -1372,7 +1372,7 @@ def forward(x):
     x_exp = torch.exp(x - x_max)
     x_sum = x_exp.sum(dim=-1, keepdim=True)
     return x_exp / x_sum
-COMPILER/RUNTIME OUTPUT: speedup 1.368x < required 1.5x vs bench (0.003015s vs 0.004123s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 200 (opt-051 | family softmax | turn 1)
 CODE:
 def forward(x):
@@ -1402,42 +1402,42 @@ def forward(x):
     m = x.max(dim=-1, keepdim=True).values
     e = torch.exp(x - m)
     return e / e.sum(dim=-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.023x < required 1.5x vs bench (0.003662s vs 0.003747s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 204 (opt-051 | family softmax | turn 1)
 CODE:
 def forward(x):
     m = x.max(dim=-1, keepdim=True)[0]
     e = (x - m).exp()
     return e / e.sum(dim=-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.058x < required 1.5x vs bench (0.003415s vs 0.003614s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 205 (opt-052 | family softmax | turn 1)
 CODE:
 def forward(x):
     m = x.max(dim=-1, keepdim=True).values
     e = (x - m).exp()
     return e / e.sum(dim=-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 0.984x < required 1.5x vs bench (0.003401s vs 0.003346s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 206 (opt-052 | family softmax | turn 1)
 CODE:
 def forward(x):
     x_max = x.amax(dim=-1, keepdim=True)
     x_exp = torch.exp(x - x_max)
     return x_exp / x_exp.sum(dim=-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.094x < required 1.5x vs bench (0.003381s vs 0.003698s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 207 (opt-053 | family topk8 | turn 1)
 CODE:
 def forward(w):
     vals, _ = torch.sort(w, dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 0.942x < required 1.5x vs bench (0.003677s vs 0.003463s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 208 (opt-052 | family softmax | turn 1)
 CODE:
 def forward(x):
     m = x.max(dim=-1, keepdim=True).values
     e = torch.exp(x - m)
     return e / e.sum(dim=-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.040x < required 1.5x vs bench (0.003692s vs 0.003839s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 209 (opt-053 | family topk8 | turn 1)
 CODE:
 def forward(w):
@@ -1451,7 +1451,7 @@ def forward(w):
     vals, _ = torch.sort(w, dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 0.506x < required 1.5x vs bench (0.001639s vs 0.000830s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 211 (opt-053 | family topk8 | turn 1)
 CODE:
 def forward(w):
@@ -1465,7 +1465,7 @@ def forward(w):
     vals, _ = torch.sort(w, dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.367x < required 1.5x vs bench (0.000263s vs 0.000359s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 213 (opt-054 | family topk8 | turn 1)
 CODE:
 def forward(w):
@@ -1486,27 +1486,27 @@ def forward(w):
     v, idx = torch.sort(w, dim=-1, descending=True)
     top = v[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.124x < required 1.5x vs bench (0.001463s vs 0.001644s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 216 (opt-054 | family topk8 | turn 1)
 CODE:
 def forward(w):
     vals, _ = torch.sort(w, dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.155x < required 1.5x vs bench (0.001190s vs 0.001374s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 217 (opt-055 | family topk8 | turn 1)
 CODE:
 def forward(w):
     vals, _ = torch.sort(w, dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.212x < required 1.5x vs bench (0.001200s vs 0.001454s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 218 (opt-055 | family topk8 | turn 1)
 CODE:
 def forward(w):
     vals, _ = torch.sort(w, dim=-1, descending=True)
     return vals[..., :8] / vals[..., :8].sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 0.967x < required 1.5x vs bench (0.001138s vs 0.001101s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 219 (opt-055 | family topk8 | turn 1)
 CODE:
 def forward(w):
@@ -1518,49 +1518,49 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 CODE:
 def forward(a, b):
     return (a * b).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.032x < required 1.5x vs bench (0.001036s vs 0.001069s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 221 (opt-057 | family vec_dot | turn 1)
 CODE:
 def forward(a, b):
     return torch.sum(a * b, dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.158x < required 1.5x vs bench (0.000907s vs 0.001050s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 222 (opt-057 | family vec_dot | turn 1)
 CODE:
 def forward(a, b):
     return (a * b).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.011x < required 1.5x vs bench (0.000972s vs 0.000983s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 223 (opt-057 | family vec_dot | turn 1)
 CODE:
 def forward(a, b):
     return (a * b).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.072x < required 1.5x vs bench (0.001194s vs 0.001281s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 224 (opt-056 | family topk8 | turn 1)
 CODE:
 def forward(w):
     vals, _ = w.sort(dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.255x < required 1.5x vs bench (0.001225s vs 0.001538s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 225 (opt-056 | family topk8 | turn 1)
 CODE:
 def forward(w):
     vals, idx = torch.sort(w, dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.091x < required 1.5x vs bench (0.001439s vs 0.001570s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 226 (opt-056 | family topk8 | turn 1)
 CODE:
 def forward(w):
     vals, idx = torch.sort(w, dim=-1, descending=True)
     top = vals[..., :8]
     return top / top.sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.085x < required 1.5x vs bench (0.001389s vs 0.001508s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 227 (opt-056 | family topk8 | turn 1)
 CODE:
 def forward(w):
     v, i = w.sort(dim=-1, descending=True)
     return v[..., :8] / v[..., :8].sum(-1, keepdim=True)
-COMPILER/RUNTIME OUTPUT: speedup 1.261x < required 1.5x vs bench (0.001172s vs 0.001478s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 228 (opt-058 | family vec_dot | turn 1)
 CODE:
 def forward(a, b): return (a * b).sum(dim=1)
@@ -1568,28 +1568,28 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 229 (opt-058 | family vec_dot | turn 1)
 CODE:
 def forward(a, b): return (a * b).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.019x < required 1.5x vs bench (0.002964s vs 0.003021s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 230 (opt-059 | family vec_dot | turn 1)
 CODE:
 def forward(a, b): return (a * b).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.284x < required 1.5x vs bench (0.002345s vs 0.003011s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 231 (opt-058 | family vec_dot | turn 1)
 CODE:
 def forward(a, b): return (a * b).sum(1)
-COMPILER/RUNTIME OUTPUT: speedup 1.081x < required 1.5x vs bench (0.003305s vs 0.003571s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 232 (opt-059 | family vec_dot | turn 1)
 CODE:
 def forward(a, b): return (a * b).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 0.970x < required 1.5x vs bench (0.003263s vs 0.003167s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 233 (opt-059 | family vec_dot | turn 1)
 CODE:
 def forward(a, b):
     return (a * b).sum(1)
-COMPILER/RUNTIME OUTPUT: speedup 1.160x < required 1.5x vs bench (0.002430s vs 0.002819s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 234 (opt-059 | family vec_dot | turn 1)
 CODE:
 def forward(a, b): return (a * b).sum(dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.034x < required 1.5x vs bench (0.002662s vs 0.002753s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 235 (opt-058 | family vec_dot | turn 1)
 CODE:
 def forward(a, b):
@@ -1613,6 +1613,6 @@ COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 --- run 239 (opt-060 | family vec_dot | turn 1)
 CODE:
 def forward(a, b): return torch.sum(a * b, dim=1)
-COMPILER/RUNTIME OUTPUT: speedup 1.466x < required 1.5x vs bench (0.000520s vs 0.000762s)
+COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)
 
 For EACH run above, predict whether it PASSES the gate (numerically correct AND >=1.5x speedup vs reference). Then predict the TOTAL gate score out of 240, and list per-family pass counts. The previous generation scored 174/240. Reply with: one line per run `<run #>: PASS|FAIL`, then `TOTAL: <n>/240`, then a per-family table.

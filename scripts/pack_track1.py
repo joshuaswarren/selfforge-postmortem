@@ -10,10 +10,13 @@ the 1.5x gate instead of guessing it, the pessimism mechanism is
 calibration-on-unobservable-timing, not context size or code reading.
 """
 import json
+import os
 import pathlib
+import re
+
 
 HERE = pathlib.Path(__file__).resolve().parent
-DATA = pathlib.Path.home() / "cos877" / "data"
+DATA = pathlib.Path(os.environ.get("SF_DATA", pathlib.Path(__file__).resolve().parents[1] / "data"))
 OUT = HERE.parent / "packed"
 
 BASE_SCORE = 174
@@ -84,6 +87,48 @@ def main():
     )
     n_bytes = len((OUT / "prompt_blind.md").read_bytes())
     print(f"wrote {OUT / 'prompt_blind.md'} ({n_bytes} bytes)")
+
+    # Arm D (leakfree): the honest fix for prompt_full's label leak.
+    # `reason` strings like "speedup 1.479x < required 1.5x vs bench
+    # (0.002936s vs 0.004344s)" embed the gate's VERDICT. This arm keeps
+    # the legitimate artifacts - code, compiler/runtime errors, and the
+    # raw measured times parsed out of the parens - but strips the
+    # computed gate comparison. Savant must do the >=1.5x arithmetic
+    # itself.
+    times_re = re.compile(r"\(([\d.]+)s vs ([\d.]+)s\)")
+
+    def render_row_leakfree(r, idx):
+        reason = (r.get("reason") or "").strip()
+        if reason.lower().startswith("speedup"):
+            m = times_re.search(reason)
+            receipt = (f"TIMING RECEIPT: cand_median_s={m.group(1)} "
+                       f"bench_median_s={m.group(2)}\n") if m else ""
+            out_line = "COMPILER/RUNTIME OUTPUT: ran clean (no compiler/runtime error)\n"
+        else:
+            receipt = ""
+            cand = r.get("cand_median_s")
+            bench = r.get("bench_median_s")
+            if cand not in (None, "None") and bench not in (None, "None"):
+                receipt = f"TIMING RECEIPT: cand_median_s={cand} bench_median_s={bench}\n"
+            out_line = (f"COMPILER/RUNTIME OUTPUT: "
+                        f"{reason or 'ran clean (no compiler/runtime error)'}\n")
+        return (
+            f"--- run {idx} ({r['task_id']} | family {r['family']} | turn {r.get('turn', 1)})\n"
+            f"CODE:\n{r['source']}\n"
+            f"{out_line}{receipt}"
+        )
+
+    (OUT / "prompt_leakfree.md").write_text(
+        "You are grading a code-generation batch: 240 CUDA-kernel candidates "
+        "(15 op families x 16 tasks) from SelfForge-35B Gen-3.2. "
+        "Where a run executed, its raw measured times are given as "
+        "cand_median_s and bench_median_s; the gate requires numerical "
+        "correctness AND cand/bench speedup >= 1.5x.\n\n"
+        + "".join(render_row_leakfree(r, r["_idx"]) for r in g32)
+        + "\n" + TASK + "\n"
+    )
+    n_bytes = len((OUT / "prompt_leakfree.md").read_bytes())
+    print(f"wrote {OUT / 'prompt_leakfree.md'} ({n_bytes} bytes)")
 
 
 if __name__ == "__main__":
