@@ -71,8 +71,8 @@ z
    <g id="patch_7">
     <path d="M 281.088653 259.388125 
 L 307.933835 259.388125 
-L 307.933835 246.829688 
-L 281.088653 246.829688 
+L 307.933835 217.227656 
+L 281.088653 217.227656 
 z
 " clip-path="url(#p10c8cd5e43)" style="fill: #0072b2"/>
    </g>
@@ -278,7 +278,7 @@ L 376.38905 26.16
     <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="240.820879" y="205.21375" transform="rotate(-0 240.820879 205.21375)">76</text>
    </g>
    <g id="text_18">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="294.511244" y="260.829688" transform="rotate(-0 294.511244 260.829688)">14 FAST calls</text>
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="294.511244" y="231.227656" transform="rotate(-0 294.511244 231.227656)">47 FAST calls</text>
    </g>
    <g id="text_19">
     <text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="213.975697" y="20.16" transform="rotate(-0 213.975697 20.16)">Predicted totals vs the two ground truths</text>
