@@ -94,7 +94,7 @@ def run_arm(key: str | None, name: str, prompts: list[dict], dry_run: bool) -> d
     summary = {"arm": name, "prompts": results, "total_est_input_tokens": total_in_est}
     src = PROMPT_FILES.get(name)
     if src is not None:
-        summary["prompt_file"] = str(src)
+        summary["prompt_file"] = str(src.relative_to(src.parents[1]))
         summary["prompt_sha256"] = hashlib.sha256(src.read_bytes()).hexdigest()
     if dry_run:
         # Never overwrite committed live evidence on a dry run.

@@ -21,6 +21,6 @@
   }
  ],
  "total_est_input_tokens": 15997,
- "prompt_file": "/tmp/sf/packed/prompt_bands.md",
+ "prompt_file": "packed/prompt_bands.md",
  "prompt_sha256": "cad080cf677ed57752c3f4fd98e4b3532aa9765aa2b93f107ee5ee6eff9c5cd4"
 }
