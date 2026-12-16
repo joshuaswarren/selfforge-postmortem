@@ -143,16 +143,67 @@ is the taxonomy (113 near-misses = 47% of all runs, 69% of strict fails) plus a
 transparent pre-gate filter — not a magic classifier. Full analysis and
 limits: [docs/track2-taxonomy.md](docs/track2-taxonomy.md).
 
+## Upgrade: the kernel-evolution studio (synthesis arms)
+
+The passive eval above is now wrapped in an **active cross-generation synthesis loop**
+(`scripts/pack_synthesis.py`, `scripts/run_synthesis.py`, `scripts/score_synthesis.py`).
+All 960 runs — source, compiler diagnostics, measured outcomes, timing receipts — are
+packed into ONE lineage context organized family -> task -> generation
+(`packed/prompt_lineage.md`, 341,173 bytes; **122,454 input tokens measured** on the live
+calls) and Savant is asked to (a) detect cross-generation oscillation/dead-end cycles and
+(b) synthesize new next-generation kernel mutations that avoid every prior failure mode.
+A small-context + 5-neighbor RAG baseline (5 probe tasks, latest generation + 5 labeled
+neighbors, ~5K tokens) answers the identical tasks head-to-head.
+
+**Ground truth is deterministic and model-free**: `scripts/detect_cycles.py` computes 30
+cycles from `data/` alone — 3 dead families (`causal_attn`, `quantize_g64`, `rope`), 1
+oscillating family (`dequantize_g64`: 5/16 -> 16/16 -> 5/16 -> 15/16 passes per generation),
+2 dead lineages, 10 flapping tasks, 14 recurring failure classes.
+
+**Detection, scored against that ground truth** (`results/synthesis.json`):
+
+| arm | context | reported | precision | recall | F1 | F1 on the 25 RAG-reachable cycles |
+|---|---:|---:|---:|---:|---:|---:|
+| full-lineage Savant | 122,454 in | 29 | **1.000** | **0.967** | **0.983** | **1.000** |
+| small + 5-neighbor RAG | 5,265 in | 6 | 0.833 | 0.167 | 0.278 | 0.323 |
+
+Full-lineage caught 29/30 cycles with zero false positives (sole miss: the recurring gemm
+shape-mismatch class). RAG caught 5/30 — and its one error was calling flapping task
+`opt-037` a dead lineage — exactly the cross-generation blindness a 5-neighbor window has.
+
+**Mutation synthesis** (5 target families each): full-lineage proposed 5/5 mutations that
+are Python-AST-valid, free of the banned-delegation patterns (`results/triage_rules.json`),
+and novel vs all 960 lineage sources; RAG also went 5/5 on the same static screen. Honest
+limit: **no CUDA toolchain exists in this environment, so hardware compile-pass was not
+measured and is not claimed** — "valid" means AST + static rule screen + novelty. The
+measured win is detection coverage (F1 0.983 vs 0.278), not mutation validity.
+
+**Interactive studio**: `docs/index.html` — a zero-dependency, GitHub-Pages-ready single
+file (built byte-reproducibly by `scripts/build_studio.py`) to explore all 960 runs, the 30
+cycles with caught/missed badges, family lineage, the head-to-head table, and a replay of
+the verbatim Savant traces.
+
+**Spend**: 4 live calls, 329,185 tokens total this sprint — $0 at SubQ's list price for
+subq-savant-1.4 ($0.07 even at a $0.20/M-token upper bound), well under the $3 guard
+(`scripts/run_synthesis.py --max-total-tokens` aborts before exceeding it). Usage logged
+verbatim in `results/synthesis_*.json`.
+
 ## Reproduce
 
 ```bash
 pip install -r requirements.txt               # matplotlib for charts
 python3 scripts/pack_generation.py            # packed/prompt_full.md + answer key
 python3 scripts/pack_track1.py                # timing + blind + leakfree prompts
+python3 scripts/pack_mega.py                  # 960-run mega prompt
+python3 scripts/detect_cycles.py              # ground-truth cycles -> results/cycles.json
+python3 scripts/pack_synthesis.py             # lineage pack + synthesis arms
 python3 scripts/run_savant.py --arm=leakfree  # needs SUBQ key in ~/.config/subq/env
+python3 scripts/run_synthesis.py              # live synthesis arms (same key handling)
 python3 scripts/score.py                      # both rubrics -> results/scores.json
+python3 scripts/score_synthesis.py            # head-to-head -> results/synthesis.json
 python3 scripts/apply_rules.py                # triage rules vs majority, 4 generations
 python3 scripts/make_charts.py                # docs/chart-*.svg
+python3 scripts/build_studio.py               # docs/index.html (byte-reproducible)
 bash demo/demo.sh                             # full end-to-end walkthrough
 ```
 
