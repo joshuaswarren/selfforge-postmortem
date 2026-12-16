@@ -173,15 +173,37 @@ shape-mismatch class). RAG caught 5/30 — and its one error was calling flappin
 
 **Mutation synthesis** (5 target families each): full-lineage proposed 5/5 mutations that
 are Python-AST-valid, free of the banned-delegation patterns (`results/triage_rules.json`),
-and novel vs all 960 lineage sources; RAG also went 5/5 on the same static screen. Honest
-limit: **no CUDA toolchain exists in this environment, so hardware compile-pass was not
-measured and is not claimed** — "valid" means AST + static rule screen + novelty. The
-measured win is detection coverage (F1 0.983 vs 0.278), not mutation validity.
+and novel vs all 960 lineage sources; RAG also went 5/5 on the same static screen. The
+measured win is detection coverage (F1 0.983 vs 0.278), not mutation validity — which is why
+we then verified the mutations on real hardware (below).
+
+**Hardware verification (real GPU, closes the PR #1 disclosure gap).** All 10 synthesized
+mutations (5 full-lineage + 5 RAG) were compiled and run on a real **NVIDIA GeForce RTX 5060 Ti
+(sm_120, 16 GB, NVIDIA driver 620.73.04, CUDA runtime 12.8)**, torch 2.11.0+cu128, CUDA toolkit
+nvcc 13.5. Script: `scripts/hardware_verify.py`; verbatim receipt:
+`results/hardware_verification.json`.
+
+| check | result |
+|---|---|
+| nvcc toolchain probe (trivial kernel, `-gencode arch=compute_120,code=sm_120`, compiled AND executed) | **PASS** (`64.000000 no error`) |
+| eager CUDA run numerically correct vs independent reference (allclose rtol=1e-4/atol=1e-5) | **10/10** (max abs err ≤ 9.5e-7) |
+| `torch.compile` (Inductor → Triton kernels) compile pass | **10/10** |
+| compiled output numerically correct | **10/10** |
+| runtime (CUDA events, median of 50) vs reference, per family | quantize_g64 ≈ 4.0x (vs loop reference), rope ≈ 1.5x, dequantize_g64 ≈ 1.05x, causal_attn ≈ 0.6x (fused SDPA reference is faster), layernorm ≈ 0.27x (F.layer_norm is faster) — shown per family only, since the references mix loop-style and fused-PyTorch baselines and a cross-family median would not be comparable |
+
+The mutations are plain PyTorch, so what actually ran on the GPU was PyTorch's eager kernels
+and, under `torch.compile`, Inductor/Triton compiled kernels; the nvcc row verifies only that
+the sm_120 CUDA toolchain itself works (it compiles and runs a trivial add kernel).
+
+Honest reading: the synthesized mutations are **numerically correct and compilable on real
+hardware** — the static screen's "valid" now has a measured hardware counterpart. Speed vs the
+hand-written references is mixed per family (above): these are correctness-grade kernels,
+not optimized ones, and the reference for causal_attn/layernorm is PyTorch's own fused kernels.
 
 **Interactive studio**: `docs/index.html` — a zero-dependency, GitHub-Pages-ready single
 file (built byte-reproducibly by `scripts/build_studio.py`) to explore all 960 runs, the 30
-cycles with caught/missed badges, family lineage, the head-to-head table, and a replay of
-the verbatim Savant traces.
+cycles with caught/missed badges, family lineage, the head-to-head table, a replay of
+the verbatim Savant traces, and section 07 with the real-GPU hardware-verification table.
 
 **Spend**: 4 live calls, 329,185 tokens total this sprint — $0 at SubQ's list price for
 subq-savant-1.4 ($0.07 even at a $0.20/M-token upper bound), well under the $3 guard
@@ -201,6 +223,7 @@ python3 scripts/run_savant.py --arm=leakfree  # needs SUBQ key in ~/.config/subq
 python3 scripts/run_synthesis.py              # live synthesis arms (same key handling)
 python3 scripts/score.py                      # both rubrics -> results/scores.json
 python3 scripts/score_synthesis.py            # head-to-head -> results/synthesis.json
+python3 scripts/hardware_verify.py            # GPU compile/correctness/timing receipt (needs CUDA)
 python3 scripts/apply_rules.py                # triage rules vs majority, 4 generations
 python3 scripts/make_charts.py                # docs/chart-*.svg
 python3 scripts/build_studio.py               # docs/index.html (byte-reproducible)

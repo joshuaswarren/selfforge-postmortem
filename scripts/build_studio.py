@@ -63,8 +63,12 @@ def main() -> None:
             "prompt_sha256": d.get("prompt_sha256"),
         }
 
+    hw_path = RESULTS / "hardware_verification.json"
+    hw = json.loads(hw_path.read_text()) if hw_path.exists() else None
+
     blob = {
         "runs": runs,
+        "hw": hw,
         "cycles": cycles["cycles"],
         "famPass": cycles["family_passes_per_gen"],
         "lineage": cycles["task_lineage"],
@@ -185,9 +189,10 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="stats" id="stats"></div>
   <p class="lede">Honesty note: detection is scored against a deterministic ground truth computed
   from <code>data/</code> with no model (<code>scripts/detect_cycles.py</code>). Mutation "validity"
-  means Python-AST-parseable + free of banned-delegation patterns + novel vs all 960 lineage
-  sources; <b>no CUDA toolchain exists in this environment, so hardware compile-pass was not
-  measured and is not claimed</b>.</p>
+  on the static screen means Python-AST-parseable + free of banned-delegation patterns + novel vs
+  all 960 lineage sources. <b>Hardware verification now exists:</b> every synthesized mutation was
+  compiled and run on a real NVIDIA GPU (see section 07) — measured compile-pass, numerical
+  correctness vs independent references, and CUDA-event timings.</p>
 </section>
 
 <section id="board">
@@ -244,12 +249,23 @@ TEMPLATE = r"""<!DOCTYPE html>
   <pre id="traceBody"></pre>
 </section>
 
+<section id="hw">
+  <h2 class="serif"><span class="no">07</span>Hardware verification on a real NVIDIA GPU</h2>
+  <p class="lede">All 10 synthesized mutations (5 full-lineage + 5 RAG) compiled and executed on real
+  hardware. Receipt: <code>results/hardware_verification.json</code> (regenerate with
+  <code>scripts/hardware_verify.py</code> on any CUDA host).</p>
+  <div id="hwEnv"></div>
+  <div id="hwTable"></div>
+  <div id="hwSummary"></div>
+</section>
+
 <section id="repro">
-  <h2 class="serif"><span class="no">06</span>Reproduce</h2>
+  <h2 class="serif"><span class="no">08</span>Reproduce</h2>
   <pre>python3 scripts/detect_cycles.py      # ground-truth cycles -> results/cycles.json
 python3 scripts/pack_synthesis.py       # 960-run lineage pack + 4 arms
 python3 scripts/run_synthesis.py        # live calls (key in ~/.config/subq/env, never committed)
 python3 scripts/score_synthesis.py      # head-to-head -> results/synthesis.json
+python3 scripts/hardware_verify.py      # GPU compile+correctness+timing receipt (needs CUDA)
 python3 scripts/build_studio.py         # this page, byte-reproducible</pre>
   <p class="small">Spend this sprint: <span id="spend"></span></p>
 </section>
@@ -376,6 +392,49 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
     mutTabs.appendChild(b);
     if (i === 0) { b.classList.add('on'); renderMuts(arm); }
   });
+
+  // ---- hardware verification (real GPU)
+  (function () {
+    const hw = DATA.hw;
+    if (!hw) {
+      $('#hwEnv').innerHTML = '<p class="small">results/hardware_verification.json not present — hardware pass not run.</p>';
+      return;
+    }
+    const d = hw.device || {};
+    $('#hwEnv').innerHTML = `<p class="small">measured ${esc(hw.measured_at_utc)} on <b>${esc(hw.host)}</b> ·
+      <b>${esc(d.name || 'n/a')}</b> (sm_${(d.capability || []).join('') || '?'}, ${esc(d.total_mem_mb || '?')} MiB) ·
+      torch ${esc(hw.torch_version)} · CUDA runtime ${esc(d.cuda_runtime || '?')} · NVIDIA driver ${esc(d.driver_version || '?')} ·
+      nvcc ${esc((hw.nvcc.arch_probe && hw.nvcc.arch_probe.compile_rc === 0) ? 'probe sm_' + (d.capability || []).join('') + ' PASS' : 'see receipt')}
+      · nvcc probe: ${esc(hw.nvcc.arch_probe ? (hw.nvcc.arch_probe.pass ? 'PASS' : 'FAIL') : 'n/a')}</p>`;
+    const rows = [];
+    for (const [arm, a] of Object.entries(hw.arms)) {
+      for (const m of a.mutations) {
+        const eg = m.eager || {}, cp = m.compiled || {}, tm = m.timing || {};
+        rows.push(`<tr><td>${arm === 'full_synth' ? 'full-lineage' : 'RAG'}</td><td><b>${esc(m.family)}</b></td>
+          <td><span class="badge ${eg.correct ? 'pass' : 'fail'}">${eg.correct ? 'correct' : 'MISMATCH'}</span></td>
+          <td class="small">${eg.max_abs_err === null || eg.max_abs_err === undefined ? (eg.error || '—') : 'max|Δ|=' + Number(eg.max_abs_err).toExponential(2)}</td>
+          <td><span class="badge ${cp.compile_ok ? 'pass' : 'fail'}">${cp.compile_ok ? 'triton compile ok' : 'COMPILE FAIL'}</span></td>
+          <td class="num">${tm.mutation_ms_median !== undefined ? tm.mutation_ms_median.toFixed(3) : '—'}</td>
+          <td class="num">${tm.reference_ms_median !== undefined ? tm.reference_ms_median.toFixed(3) : '—'}</td>
+          <td class="num">${tm.speedup_vs_reference !== undefined && tm.speedup_vs_reference !== null ? tm.speedup_vs_reference.toFixed(3) + 'x' : '—'}</td></tr>`);
+      }
+    }
+    $('#hwTable').innerHTML = `<table><thead><tr><th>arm</th><th>family</th><th>eager vs ref</th><th>max abs err</th>
+      <th>torch.compile (Inductor/Triton)</th><th>mut ms (median)</th><th>ref ms (median)</th><th>speedup</th></tr></thead>
+      <tbody>${rows.join('')}</tbody></table>`;
+    const s = hw.summary || {};
+    const famSp = s.speedup_vs_reference_by_family
+      ? Object.entries(s.speedup_vs_reference_by_family).map(([f, v]) => f + ' ' + v.toFixed(2) + 'x').join(', ')
+      : 'n/a';
+    $('#hwSummary').innerHTML = `<p class="small">summary: ${s.mutations_total} mutations · eager correct
+      ${s.eager_correct}/${s.mutations_total} · torch.compile pass ${s.compiled_ok}/${s.mutations_total}
+      (correct ${s.compiled_correct}/${s.mutations_total}) · nvcc sm_${(d.capability || []).join('')} probe
+      ${s.nvcc_sm120_probe_pass === true ? 'PASS' : s.nvcc_sm120_probe_pass === false ? 'FAIL' : 'n/a'} ·
+      speedup vs reference by family (references mix loop-style and fused-PyTorch baselines, so no
+      cross-family median): ${esc(famSp)}.
+      ${esc(s.execution_note || '')}
+      Full verbatim receipt in <code>results/hardware_verification.json</code>.</p>`;
+  })();
 
   // ---- trace replay
   const traceTabs = $('#traceTabs'), traceBody = $('#traceBody');
