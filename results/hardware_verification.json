@@ -1,0 +1,284 @@
+{
+ "description": "Hardware verification of all 10 synthesized mutations (5 full-lineage Savant + 5 RAG) compiled and run on a real NVIDIA GPU. Correctness vs independent reference implementations; runtime via CUDA events (median of iters); torch.compile = Inductor/Triton compile pass/fail.",
+ "measured_at_utc": "2026-12-16T02:36:26.349648+00:00",
+ "host": "jw16-linux",
+ "platform": "Linux-7.3.0-6-2-egpu-ARCH-aarch64-with-glibc2.43",
+ "python": "3.12.15",
+ "torch_version": "2.11.0+cu128",
+ "cuda_available": true,
+ "device": {
+  "name": "NVIDIA GeForce RTX 5060 Ti",
+  "capability": [
+   12,
+   0
+  ],
+  "driver": "12.8",
+  "total_mem_mb": 15909
+ },
+ "nvcc": {
+  "nvcc_path": "/opt/cuda/bin/nvcc",
+  "nvcc_version": [
+   "Cuda compilation tools, release 13.5, V13.5.37",
+   "Build cuda_13.5.r13.5/compiler.39125733_0"
+  ],
+  "arch_probe": {
+   "arch": "compute_120,sm_120",
+   "compile_cmd": "/opt/cuda/bin/nvcc -gencode=arch=compute_120,code=sm_120 -o /tmp/hw_probe /tmp/hw_probe.cu",
+   "compile_rc": 0,
+   "compile_stderr_tail": [],
+   "run_rc": 0,
+   "run_stdout": "64.000000 no error",
+   "pass": true
+  }
+ },
+ "arms": {
+  "full_synth": {
+   "label": "full-lineage savant",
+   "mutations": [
+    {
+     "arm": "full_synth",
+     "family": "causal_attn",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 6.556510925292969e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 6.854534149169922e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.1489119976758957,
+      "reference_ms_median": 0.0894240029156208,
+      "speedup_vs_reference": 0.600515769792106,
+      "iters": 50,
+      "compiled_ms_median": 0.04583999887108803,
+      "compiled_speedup_vs_reference": 1.9507854519608607
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "rope",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.0745600014925003,
+      "reference_ms_median": 0.11745600029826164,
+      "speedup_vs_reference": 1.575321860878397,
+      "iters": 50,
+      "compiled_ms_median": 0.033215999603271484,
+      "compiled_speedup_vs_reference": 3.5361272188446575
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "quantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.06707199662923813,
+      "reference_ms_median": 0.27115200459957123,
+      "speedup_vs_reference": 4.0427006534254595,
+      "iters": 50,
+      "compiled_ms_median": 0.031055999919772148,
+      "compiled_speedup_vs_reference": 8.73106663124826
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "dequantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.01899200025945902,
+      "reference_ms_median": 0.020479999482631683,
+      "speedup_vs_reference": 1.0783487364597926,
+      "iters": 50,
+      "compiled_ms_median": 0.03384000062942505,
+      "compiled_speedup_vs_reference": 0.6052009190810599
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "layernorm",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.056223999708890915,
+      "reference_ms_median": 0.01595200039446354,
+      "speedup_vs_reference": 0.2837222623267229,
+      "iters": 50,
+      "compiled_ms_median": 0.032816000282764435,
+      "compiled_speedup_vs_reference": 0.4861043471785263
+     }
+    }
+   ]
+  },
+  "rag_synth": {
+   "label": "small-context RAG",
+   "mutations": [
+    {
+     "arm": "rag_synth",
+     "family": "causal_attn",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 7.152557373046875e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 7.301568984985352e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.14854399859905243,
+      "reference_ms_median": 0.09196799993515015,
+      "speedup_vs_reference": 0.6191296908829598,
+      "iters": 50,
+      "compiled_ms_median": 0.047600001096725464,
+      "compiled_speedup_vs_reference": 1.932100794457269
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "rope",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.07652800157666206,
+      "reference_ms_median": 0.11527999863028526,
+      "speedup_vs_reference": 1.506376702059877,
+      "iters": 50,
+      "compiled_ms_median": 0.032287999987602234,
+      "compiled_speedup_vs_reference": 3.570366658651816
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "quantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.06718399748206139,
+      "reference_ms_median": 0.2707040011882782,
+      "speedup_vs_reference": 4.029292857433172,
+      "iters": 50,
+      "compiled_ms_median": 0.031279999762773514,
+      "compiled_speedup_vs_reference": 8.654220052470857
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "dequantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.019456000067293644,
+      "reference_ms_median": 0.020287999883294106,
+      "speedup_vs_reference": 1.0427631482896162,
+      "iters": 50,
+      "compiled_ms_median": 0.03673600032925606,
+      "compiled_speedup_vs_reference": 0.55226480023567
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "layernorm",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.05788800120353699,
+      "reference_ms_median": 0.015519999898970127,
+      "speedup_vs_reference": 0.26810391750098717,
+      "iters": 50,
+      "compiled_ms_median": 0.07308799773454666,
+      "compiled_speedup_vs_reference": 0.21234676526969976
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "mutations_total": 10,
+  "eager_correct": 10,
+  "compiled_ok": 10,
+  "compiled_correct": 10,
+  "nvcc_sm120_probe_pass": true,
+  "median_speedup_vs_reference": 1.0605559423747044
+ }
+}
