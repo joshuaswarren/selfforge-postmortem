@@ -1,0 +1,22 @@
+{
+ "arm": "full_detect",
+ "model": "subq-savant-1.4",
+ "prompt_file": "packed/prompt_lineage.md",
+ "prompt_sha256": "4d55259779616ed47c8f384325bd59465602811a5a0ea03fc0636ef9fe28c36c",
+ "context_chars": 341161,
+ "est_input_tokens": 85533,
+ "max_output_tokens": 60000,
+ "response": "CYCLE oscillating_family dequantize_g64 :: majority-pass state F->P->F->P across g32,g33,g331,g34 (5/16,16/16,5/16,15/16 passes)\nCYCLE dead_family causal_attn :: never majority-passing in g32,g33,g331,g34 (0/16,3/16,0/16,0/16 passes)\nCYCLE dead_family quantize_g64 :: never majority-passing in g32,g33,g331,g34 (4/16,1/16,3/16,2/16 passes)\nCYCLE dead_family rope :: never majority-passing in g32,g33,g331,g34 (1/16,4/16,5/16,0/16 passes)\nCYCLE dead_lineage opt-003 :: zero passes in g32,g33,g331,g34 (all listed runs fail)\nCYCLE dead_lineage opt-004 :: zero passes in g32,g33,g331,g34 (all listed runs fail)\nCYCLE flapping_task opt-001 :: has-pass F,P,F,F across g32,g33,g331,g34 (passes only g33-2/g33-3) = 2 flips\nCYCLE flapping_task opt-002 :: has-pass F,P,F,F across g32,g33,g331,g34 (pass only g33-8) = 2 flips\nCYCLE flapping_task opt-006 :: has-pass P,P,F,P across g32,g33,g331,g34 (g331 all fail, g34 passes) = 2 flips\nCYCLE flapping_task opt-008 :: has-pass F,P,F,P across g32,g33,g331,g34 (g33-27 and g34 passes) = 3 flips\nCYCLE flapping_task opt-012 :: has-pass P,F,P,P across g32,g33,g331,g34 (g32-46 passes, g33 all fail) = 2 flips\nCYCLE flapping_task opt-029 :: has-pass P,F,P,P across g32,g33,g331,g34 (g32-114, g331-115, g34-117) = 2 flips\nCYCLE flapping_task opt-032 :: has-pass P,F,P,F across g32,g33,g331,g34 (g32-128 and g331-129) = 3 flips\nCYCLE flapping_task opt-037 :: has-pass F,P,P,F across g32,g33,g331,g34 (g33-146/147, g331-144/147) = 2 flips\nCYCLE flapping_task opt-038 :: has-pass F,P,P,F across g32,g33,g331,g34 (g33-150, g331-150) = 2 flips\nCYCLE flapping_task opt-040 :: has-pass F,F,P,F across g32,g33,g331,g34 (only g331-159 passes) = 2 flips\nCYCLE recurring_failure causal_attn | masked_fill misuse :: g32-2/g32-6, g33-9, g331-4, g34-0 all fail on masked_fill argument order/type\nCYCLE recurring_failure causal_attn | triu misuse :: g32-8, g33-0, g331-5, g34-7 all fail on triu input/arity\nCYCLE recurring_failure causal_attn | shape/broadcast mismatch :: g32-1, g33-6, g331-6, g34-4 all hit size/shape mismatch\nCYCLE recurring_failure quantize_g64 | output-shape mismatch :: g32-108, g33-111, g34-112 return flattened output instead of golden grouped shape (3 of 4 generations)\nCYCLE recurring_failure quantize_g64 | int8-vs-float dtype mismatch :: g32-111, g331-113, g34-115 all raise \"Char did not match Float\"\nCYCLE recurring_failure quantize_g64 | F.pad delegation :: g33-112/g33-118, g331-120, g34-124/g34-127 all banned on torch.nn.functional.pad\nCYCLE recurring_failure layernorm | extremes mismatch :: g32-110, g33-106, g331-108, g34-111 all fail the extremes check\nCYCLE recurring_failure rope | shape/broadcast mismatch :: g32-148, g33-148, g331-163, g34-146 all hit incompatible broadcast sizes\nCYCLE recurring_failure rope | numerical value mismatch :: g32-147, g33-155, g331-152, g34-152 all fail uniform output comparison\nCYCLE recurring_failure rope | cat/stack delegation :: g32-142/g32-144, g331-146, g34-150 all banned on torch.stack or torch.cat\nCYCLE recurring_failure scale_add | speed below threshold :: g32-169, g33-173, g331-165, g34-170 all measure <1.5x\nCYCLE recurring_failure silu_mul | speed below threshold :: g32-177, g33-188, g331-190 all measure <1.5x (3 of 4 generations)\nCYCLE recurring_failure topk8 | numerical value mismatch :: g32-213, g33-216, g331-208, g34-210 all fail uniform output comparison\nTOTAL_CYCLES: 29",
+ "usage": {
+  "input_tokens": 122454,
+  "input_tokens_details": {
+   "cached_tokens": 122368
+  },
+  "output_tokens": 28879,
+  "output_tokens_details": {
+   "reasoning_tokens": 27668
+  },
+  "total_tokens": 151333
+ },
+ "response_kind": "text"
+}

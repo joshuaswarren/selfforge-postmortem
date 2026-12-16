@@ -1,0 +1,22 @@
+{
+ "arm": "rag_detect",
+ "model": "subq-savant-1.4",
+ "prompt_file": "packed/prompts_synthesis.json#rag_context",
+ "prompt_sha256": "5bf44e784792ba5d24eaf6c5a355991553c3527eeecf469c4a0d9b7306c22c58",
+ "context_chars": 13751,
+ "est_input_tokens": 3680,
+ "max_output_tokens": 20000,
+ "response": "CYCLE dead_family causal_attn :: g32-8/10/12/14, g33-10, g34-8/9/10/11 all fail; no shown generation has a passing run\nCYCLE dead_family rope :: g32-142/144/146/147, g33-144, g34-144/145/147/148 all fail or emit no kernel; no shown generation has a passing run\nCYCLE dead_lineage opt-003 :: zero passes in every shown run: g32-8/10/12/14, g33-10, g34-8/9/10/11\nCYCLE dead_lineage opt-037 :: zero passes in every shown run: g32-142/144/146/147, g33-144, g34-144/145/147/148\nCYCLE recurring_failure rope | broadcast-shape mismatch :: g32-146, g33-144, g34-144/145 all fail on tensor a (8) vs b (64) broadcast\nCYCLE recurring_failure quantize_g64 | output-shape mismatch :: g32-126, g33-124, g34-125 all fail on shape (3, 4160) != golden (3, 65, 64)\nTOTAL_CYCLES: 6",
+ "usage": {
+  "input_tokens": 5265,
+  "input_tokens_details": {
+   "cached_tokens": 5248
+  },
+  "output_tokens": 16940,
+  "output_tokens_details": {
+   "reasoning_tokens": 16648
+  },
+  "total_tokens": 22205
+ },
+ "response_kind": "text"
+}

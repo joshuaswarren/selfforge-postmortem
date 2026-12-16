@@ -1,0 +1,539 @@
+{
+ "description": "Head-to-head: full-lineage Savant vs small-context+5-neighbor RAG. Detection scored against deterministic ground truth (results/cycles.json). Mutation validity = Python-AST parse + banned-pattern screen + novelty vs all 960 lineage sources. HONEST LIMIT: no CUDA toolchain in this environment; hardware compile-pass was NOT measured and is not claimed.",
+ "ground_truth_cycles": 30,
+ "target_families": [
+  "causal_attn",
+  "rope",
+  "quantize_g64",
+  "dequantize_g64",
+  "layernorm"
+ ],
+ "detection": {
+  "full_detect": {
+   "reported_count": 29,
+   "usage": {
+    "input_tokens": 122454,
+    "input_tokens_details": {
+     "cached_tokens": 122368
+    },
+    "output_tokens": 28879,
+    "output_tokens_details": {
+     "reasoning_tokens": 27668
+    },
+    "total_tokens": 151333
+   },
+   "response_kind": "text",
+   "overall": {
+    "tp": 29,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.9666666666666667,
+    "f1": 0.983050847457627
+   },
+   "probe_reachable": {
+    "tp": 25,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "matches": [
+    {
+     "reported": {
+      "type": "oscillating_family",
+      "subject": "dequantize_g64",
+      "evidence": "majority-pass state F->P->F->P across g32,g33,g331,g34 (5/16,16/16,5/16,15/16 passes)"
+     },
+     "truth": "oscillating_family:dequantize_g64"
+    },
+    {
+     "reported": {
+      "type": "dead_family",
+      "subject": "causal_attn",
+      "evidence": "never majority-passing in g32,g33,g331,g34 (0/16,3/16,0/16,0/16 passes)"
+     },
+     "truth": "dead_family:causal_attn"
+    },
+    {
+     "reported": {
+      "type": "dead_family",
+      "subject": "quantize_g64",
+      "evidence": "never majority-passing in g32,g33,g331,g34 (4/16,1/16,3/16,2/16 passes)"
+     },
+     "truth": "dead_family:quantize_g64"
+    },
+    {
+     "reported": {
+      "type": "dead_family",
+      "subject": "rope",
+      "evidence": "never majority-passing in g32,g33,g331,g34 (1/16,4/16,5/16,0/16 passes)"
+     },
+     "truth": "dead_family:rope"
+    },
+    {
+     "reported": {
+      "type": "dead_lineage",
+      "subject": "opt-003",
+      "evidence": "zero passes in g32,g33,g331,g34 (all listed runs fail)"
+     },
+     "truth": "dead_lineage:opt-003"
+    },
+    {
+     "reported": {
+      "type": "dead_lineage",
+      "subject": "opt-004",
+      "evidence": "zero passes in g32,g33,g331,g34 (all listed runs fail)"
+     },
+     "truth": "dead_lineage:opt-004"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-001",
+      "evidence": "has-pass F,P,F,F across g32,g33,g331,g34 (passes only g33-2/g33-3) = 2 flips"
+     },
+     "truth": "flapping_task:opt-001"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-002",
+      "evidence": "has-pass F,P,F,F across g32,g33,g331,g34 (pass only g33-8) = 2 flips"
+     },
+     "truth": "flapping_task:opt-002"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-006",
+      "evidence": "has-pass P,P,F,P across g32,g33,g331,g34 (g331 all fail, g34 passes) = 2 flips"
+     },
+     "truth": "flapping_task:opt-006"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-008",
+      "evidence": "has-pass F,P,F,P across g32,g33,g331,g34 (g33-27 and g34 passes) = 3 flips"
+     },
+     "truth": "flapping_task:opt-008"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-012",
+      "evidence": "has-pass P,F,P,P across g32,g33,g331,g34 (g32-46 passes, g33 all fail) = 2 flips"
+     },
+     "truth": "flapping_task:opt-012"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-029",
+      "evidence": "has-pass P,F,P,P across g32,g33,g331,g34 (g32-114, g331-115, g34-117) = 2 flips"
+     },
+     "truth": "flapping_task:opt-029"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-032",
+      "evidence": "has-pass P,F,P,F across g32,g33,g331,g34 (g32-128 and g331-129) = 3 flips"
+     },
+     "truth": "flapping_task:opt-032"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-037",
+      "evidence": "has-pass F,P,P,F across g32,g33,g331,g34 (g33-146/147, g331-144/147) = 2 flips"
+     },
+     "truth": "flapping_task:opt-037"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-038",
+      "evidence": "has-pass F,P,P,F across g32,g33,g331,g34 (g33-150, g331-150) = 2 flips"
+     },
+     "truth": "flapping_task:opt-038"
+    },
+    {
+     "reported": {
+      "type": "flapping_task",
+      "subject": "opt-040",
+      "evidence": "has-pass F,F,P,F across g32,g33,g331,g34 (only g331-159 passes) = 2 flips"
+     },
+     "truth": "flapping_task:opt-040"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "causal_attn | masked_fill misuse",
+      "evidence": "g32-2/g32-6, g33-9, g331-4, g34-0 all fail on masked_fill argument order/type"
+     },
+     "truth": "recurring_failure:causal_attn:typeerror: masked_fill() received an invalid com"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "causal_attn | triu misuse",
+      "evidence": "g32-8, g33-0, g331-5, g34-7 all fail on triu input/arity"
+     },
+     "truth": "recurring_failure:causal_attn:typeerror: triu(): argument 'input' (position #)"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "causal_attn | shape/broadcast mismatch",
+      "evidence": "g32-1, g33-6, g331-6, g34-4 all hit size/shape mismatch"
+     },
+     "truth": "recurring_failure:causal_attn:runtimeerror: the size of tensor a (#) must matc"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "quantize_g64 | output-shape mismatch",
+      "evidence": "g32-108, g33-111, g34-112 return flattened output instead of golden grouped shape (3 of 4 generations)"
+     },
+     "truth": "recurring_failure:quantize_g64:uniform: shape (#, #) != golden (#, #, #)"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "quantize_g64 | int8-vs-float dtype mismatch",
+      "evidence": "g32-111, g331-113, g34-115 all raise \"Char did not match Float\""
+     },
+     "truth": "recurring_failure:quantize_g64:runtimeerror: char did not match float"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "quantize_g64 | F.pad delegation",
+      "evidence": "g33-112/g33-118, g331-120, g34-124/g34-127 all banned on torch.nn.functional.pad"
+     },
+     "truth": "recurring_failure:quantize_g64:banned fused-op delegation: torch.nn.functional."
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "layernorm | extremes mismatch",
+      "evidence": "g32-110, g33-106, g331-108, g34-111 all fail the extremes check"
+     },
+     "truth": "recurring_failure:layernorm:extremes: output mismatch"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "rope | shape/broadcast mismatch",
+      "evidence": "g32-148, g33-148, g331-163, g34-146 all hit incompatible broadcast sizes"
+     },
+     "truth": "recurring_failure:rope:runtimeerror: the size of tensor a (#) must matc"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "rope | numerical value mismatch",
+      "evidence": "g32-147, g33-155, g331-152, g34-152 all fail uniform output comparison"
+     },
+     "truth": "recurring_failure:rope:uniform: output mismatch"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "rope | cat/stack delegation",
+      "evidence": "g32-142/g32-144, g331-146, g34-150 all banned on torch.stack or torch.cat"
+     },
+     "truth": "recurring_failure:rope:banned call: torch.stack"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "scale_add | speed below threshold",
+      "evidence": "g32-169, g33-173, g331-165, g34-170 all measure <1.5x"
+     },
+     "truth": "recurring_failure:scale_add:speedup #.#x < required #.#x vs bench (#.#s vs #"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "silu_mul | speed below threshold",
+      "evidence": "g32-177, g33-188, g331-190 all measure <1.5x (3 of 4 generations)"
+     },
+     "truth": "recurring_failure:silu_mul:speedup #.#x < required #.#x vs bench (#.#s vs #"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "topk8 | numerical value mismatch",
+      "evidence": "g32-213, g33-216, g331-208, g34-210 all fail uniform output comparison"
+     },
+     "truth": "recurring_failure:topk8:uniform: output mismatch"
+    }
+   ],
+   "missed": [
+    "recurring_failure:gemm:runtimeerror: the size of tensor a (#) must matc"
+   ]
+  },
+  "rag_detect": {
+   "reported_count": 6,
+   "usage": {
+    "input_tokens": 5265,
+    "input_tokens_details": {
+     "cached_tokens": 5248
+    },
+    "output_tokens": 16940,
+    "output_tokens_details": {
+     "reasoning_tokens": 16648
+    },
+    "total_tokens": 22205
+   },
+   "response_kind": "text",
+   "overall": {
+    "tp": 5,
+    "fp": 1,
+    "fn": 25,
+    "precision": 0.8333333333333334,
+    "recall": 0.16666666666666666,
+    "f1": 0.2777777777777778
+   },
+   "probe_reachable": {
+    "tp": 5,
+    "fp": 1,
+    "fn": 20,
+    "precision": 0.8333333333333334,
+    "recall": 0.2,
+    "f1": 0.3225806451612903
+   },
+   "matches": [
+    {
+     "reported": {
+      "type": "dead_family",
+      "subject": "causal_attn",
+      "evidence": "g32-8/10/12/14, g33-10, g34-8/9/10/11 all fail; no shown generation has a passing run"
+     },
+     "truth": "dead_family:causal_attn"
+    },
+    {
+     "reported": {
+      "type": "dead_family",
+      "subject": "rope",
+      "evidence": "g32-142/144/146/147, g33-144, g34-144/145/147/148 all fail or emit no kernel; no shown generation has a passing run"
+     },
+     "truth": "dead_family:rope"
+    },
+    {
+     "reported": {
+      "type": "dead_lineage",
+      "subject": "opt-003",
+      "evidence": "zero passes in every shown run: g32-8/10/12/14, g33-10, g34-8/9/10/11"
+     },
+     "truth": "dead_lineage:opt-003"
+    },
+    {
+     "reported": {
+      "type": "dead_lineage",
+      "subject": "opt-037",
+      "evidence": "zero passes in every shown run: g32-142/144/146/147, g33-144, g34-144/145/147/148"
+     },
+     "truth": null
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "rope | broadcast-shape mismatch",
+      "evidence": "g32-146, g33-144, g34-144/145 all fail on tensor a (8) vs b (64) broadcast"
+     },
+     "truth": "recurring_failure:rope:runtimeerror: the size of tensor a (#) must matc"
+    },
+    {
+     "reported": {
+      "type": "recurring_failure",
+      "subject": "quantize_g64 | output-shape mismatch",
+      "evidence": "g32-126, g33-124, g34-125 all fail on shape (3, 4160) != golden (3, 65, 64)"
+     },
+     "truth": "recurring_failure:quantize_g64:uniform: shape (#, #) != golden (#, #, #)"
+    }
+   ],
+   "missed": [
+    "dead_family:quantize_g64",
+    "dead_lineage:opt-004",
+    "flapping_task:opt-001",
+    "flapping_task:opt-002",
+    "flapping_task:opt-006",
+    "flapping_task:opt-008",
+    "flapping_task:opt-012",
+    "flapping_task:opt-029",
+    "flapping_task:opt-032",
+    "flapping_task:opt-037",
+    "flapping_task:opt-038",
+    "flapping_task:opt-040",
+    "oscillating_family:dequantize_g64",
+    "recurring_failure:causal_attn:runtimeerror: the size of tensor a (#) must matc",
+    "recurring_failure:causal_attn:typeerror: masked_fill() received an invalid com",
+    "recurring_failure:causal_attn:typeerror: triu(): argument 'input' (position #)",
+    "recurring_failure:gemm:runtimeerror: the size of tensor a (#) must matc",
+    "recurring_failure:layernorm:extremes: output mismatch",
+    "recurring_failure:quantize_g64:banned fused-op delegation: torch.nn.functional.",
+    "recurring_failure:quantize_g64:runtimeerror: char did not match float",
+    "recurring_failure:rope:banned call: torch.stack",
+    "recurring_failure:rope:uniform: output mismatch",
+    "recurring_failure:scale_add:speedup #.#x < required #.#x vs bench (#.#s vs #",
+    "recurring_failure:silu_mul:speedup #.#x < required #.#x vs bench (#.#s vs #",
+    "recurring_failure:topk8:uniform: output mismatch"
+   ]
+  }
+ },
+ "synthesis": {
+  "full_synth": {
+   "proposed": 5,
+   "valid": 5,
+   "yield_rate": 1.0,
+   "ast_valid_rate": 1.0,
+   "novel_rate": 1.0,
+   "usage": {
+    "input_tokens": 122447,
+    "input_tokens_details": {
+     "cached_tokens": 122368
+    },
+    "output_tokens": 13882,
+    "output_tokens_details": {
+     "reasoning_tokens": 13077
+    },
+    "total_tokens": 136329
+   },
+   "response_kind": "text",
+   "mutations": [
+    {
+     "family": "causal_attn",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(q, k, v):\n    B, T, D = q.shape\n    scores = (q.unsqueeze(2) * k.unsqueeze(1)).sum(-1) * (D ** -0.5)\n    pos = torch.arange(T, device=q.device)\n    future = pos.unsqueeze(0) > pos.unsqueeze(1)\n    scores = torch.where(future, torch.full_like(scores, float(\"-inf\")), scores)\n    scores = scores - scores.amax(-1, keepdim=True)\n    weights = scores.exp()\n    weights = weights / weights.sum(-1, keepdim=True)\n    return (weights.unsqueeze(-1) * v.unsqueeze(1)).sum(2)",
+     "fix": "Standardize on 3-D [B,T,D] inputs, build the future mask with arange broadcasting, and pass masks/values to masked_fill or torch.where in the correct order with CUDA-resident masks."
+    },
+    {
+     "family": "rope",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(q, t):\n    T = q.shape[-2]\n    half = q.shape[-1] // 2\n    theta = t[:T, :half]\n    cos = theta.cos()\n    sin = theta.sin()\n    q1 = q[..., :half]\n    q2 = q[..., half:]\n    out = torch.empty_like(q)\n    out[..., :half] = q1 * cos - q2 * sin\n    out[..., half:] = q1 * sin + q2 * cos\n    return out",
+     "fix": "Treat t as a position-major table, slice t[:T, :half] before cos/sin, split the last q dimension in half, and write the rotated halves into empty_like(q) instead of using cat or stack."
+    },
+    {
+     "family": "quantize_g64",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(x):\n    groups = x.shape[-1] // 64\n    xg = x.reshape(*x.shape[:-1], groups, 64)\n    amax = xg.abs().amax(dim=-1, keepdim=True)\n    scale = amax / 7.0\n    scale = torch.where(scale > 0, scale, torch.ones_like(scale))\n    return torch.clamp(torch.round(xg / scale), -8, 7)",
+     "fix": "Preserve the [..., groups, 64] grouped output layout, guard zero group scales, and return float rounded/clamped values rather than int8 or a (q, scale) tuple."
+    },
+    {
+     "family": "dequantize_g64",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(q, s):\n    groups = q.shape[-1] // 64\n    qg = q.reshape(*q.shape[:-1], groups, 64)\n    return (qg * s).flatten(-2)",
+     "fix": "Reshape q to [..., groups, 64], broadcast-multiply by s, then flatten the last two dimensions; never hard-code the batch or return the grouped layout."
+    },
+    {
+     "family": "layernorm",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(x, w, b):\n    mu = x.mean(dim=-1, keepdim=True)\n    var = x.var(dim=-1, unbiased=False, keepdim=True)\n    xhat = (x - mu) / torch.sqrt(var + 1e-5)\n    return torch.add(torch.mul(xhat, w), b)",
+     "fix": "Compute biased variance, normalize with sqrt(var+eps) rather than rsqrt for extreme-value agreement, apply the affine with broadcast-safe mul/add, and avoid in-place edits of x."
+    }
+   ]
+  },
+  "rag_synth": {
+   "proposed": 5,
+   "valid": 5,
+   "yield_rate": 1.0,
+   "ast_valid_rate": 1.0,
+   "novel_rate": 1.0,
+   "usage": {
+    "input_tokens": 5258,
+    "input_tokens_details": {
+     "cached_tokens": 5248
+    },
+    "output_tokens": 14060,
+    "output_tokens_details": {
+     "reasoning_tokens": 12981
+    },
+    "total_tokens": 19318
+   },
+   "response_kind": "text",
+   "mutations": [
+    {
+     "family": "causal_attn",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(q, k, v):\n    B, S, D = q.shape\n    scale = D ** -0.5\n    # scores[b, i, j] = sum_d q[b, i, d] * k[b, j, d]  (broadcast+sum, no matmul)\n    scores = (q.unsqueeze(2) * k.unsqueeze(1)).sum(-1) * scale  # [B, S, S]\n    # causal mask: True where j > i (strictly upper triangle)\n    idx = torch.arange(S, device=q.device)\n    mask = idx.unsqueeze(0) > idx.unsqueeze(1)  # [S, S]\n    scores = scores.masked_fill(mask, float('-inf'))\n    # numerically stable softmax\n    mx = scores.amax(-1, keepdim=True)  # [B, S, 1]\n    e = torch.exp(scores - mx)          # [B, S, S]\n    denom = e.sum(-1, keepdim=True)     # [B, S, 1]\n    # out[b, i, d] = sum_j e[b, i, j] * v[b, j, d]\n    out = (e.unsqueeze(-1) * v.unsqueeze(1)).sum(2)  # [B, S, D]\n    return out / denom",
+     "fix": "masked_fill takes (Tensor mask, Number value) in that order, and triu/tril need a Tensor input - never pass an int or swap the arguments."
+    },
+    {
+     "family": "rope",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(q, t):\n    # q: [B, S, D]; t: [T, H] angle table with T >= S and H >= D // 2\n    S = q.shape[-2]\n    h = q.shape[-1] // 2\n    ang = t[:S, :h]                    # [S, h] - slice the table to q's layout\n    cos = torch.cos(ang).unsqueeze(0)   # [1, S, h]\n    sin = torch.sin(ang).unsqueeze(0)   # [1, S, h]\n    a = q[..., :h]                     # first half of each pair\n    b = q[..., h:]                     # second half\n    out = torch.empty_like(q)\n    out[..., :h] = a * cos - b * sin\n    out[..., h:] = a * sin + b * cos\n    return out",
+     "fix": "slice the angle table to q's shape (t[:S, :D//2]) with a leading broadcast dim instead of broadcasting the raw [64, 64] table against [B, S, D] halves."
+    },
+    {
+     "family": "quantize_g64",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(x):\n    G = 64\n    *lead, n = x.shape\n    g = x.reshape(*lead, n // G, G)          # [..., NG, 64]\n    amax = g.abs().amax(-1, keepdim=True)    # [..., NG, 1]\n    scale = torch.where(amax > 0, amax / 7.0, torch.ones_like(amax))\n    q = torch.clamp(torch.round(g / scale), -8.0, 7.0)\n    return q                                 # float, grouped shape [..., NG, 64]",
+     "fix": "keep the grouped output shape [B, N//64, 64] in float dtype - never flatten back to [B, N], cast to int8, or use F.pad (assert N % 64 == 0)."
+    },
+    {
+     "family": "dequantize_g64",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(q, s):\n    rows, cols = q.shape\n    groups = cols // 64\n    sg = s.reshape(rows, groups, 1)                 # [rows, groups, 1]\n    return (q.reshape(rows, groups, 64) * sg).reshape(rows, cols)",
+     "fix": "keep the direct group broadcast q.view(rows, g, 64) * s.view(rows, g, 1); never expand/repeat the scale or flatten before the multiply."
+    },
+    {
+     "family": "layernorm",
+     "ast_valid": true,
+     "banned_hits": [],
+     "bare_at": false,
+     "novel": true,
+     "valid": true,
+     "code": "def forward(x, w, b):\n    mu = x.mean(-1, keepdim=True)\n    xc = x - mu\n    rstd = torch.rsqrt(xc.square().mean(-1, keepdim=True) + 1e-5)\n    return xc * (rstd * w) + b",
+     "fix": "keep the manual mean \u2192 centered variance \u2192 rsqrt(eps) \u2192 affine pattern; never delegate to F.layer_norm and prefer rsqrt over sqrt division."
+    }
+   ]
+  }
+ },
+ "spend": {
+  "total_tokens_this_sprint": 329185,
+  "usd_at_list_price_0": 0.0,
+  "usd_at_0.20_per_M_upper_bound": 0.0658,
+  "guard_tokens": 15000000
+ }
+}

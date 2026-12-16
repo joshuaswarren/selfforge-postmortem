@@ -14,16 +14,25 @@ jobs:
           python3 scripts/pack_generation.py
           python3 scripts/pack_track1.py
           python3 scripts/pack_mega.py
+          python3 scripts/detect_cycles.py
+          python3 scripts/pack_synthesis.py
           python3 scripts/score.py
+          python3 scripts/score_synthesis.py
           python3 scripts/apply_rules.py
           python3 scripts/make_charts.py
+          python3 scripts/build_studio.py
       - name: dry-run must not mutate committed results
         run: |
           python3 scripts/run_savant.py --arm=full --dry-run
+          python3 scripts/run_synthesis.py --dry-run
           git diff --exit-code results/ || (echo "dry-run mutated results" && exit 1)
-      - name: charts are byte-reproducible
+      - name: charts and studio are byte-reproducible
         run: |
           python3 scripts/make_charts.py
-          git diff --exit-code docs/chart-arms.svg docs/chart-calibration.svg || (echo "charts drift" && exit 1)
+          python3 scripts/detect_cycles.py
+          python3 scripts/pack_synthesis.py
+          python3 scripts/score_synthesis.py
+          python3 scripts/build_studio.py
+          git diff --exit-code docs/ results/cycles.json results/synthesis.json packed/prompt_lineage.md packed/prompts_synthesis.json || (echo "artifacts drift" && exit 1)
       - name: demo runs end-to-end
         run: bash demo/demo.sh

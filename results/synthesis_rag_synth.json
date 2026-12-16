@@ -1,0 +1,22 @@
+{
+ "arm": "rag_synth",
+ "model": "subq-savant-1.4",
+ "prompt_file": "packed/prompts_synthesis.json#rag_context",
+ "prompt_sha256": "b5cf3ae42cf83a603032c646ac76c934183f2ba7b7498f3a115a855be7a1e713",
+ "context_chars": 13751,
+ "est_input_tokens": 3683,
+ "max_output_tokens": 24000,
+ "response": "MUTATION causal_attn\n```python\ndef forward(q, k, v):\n    B, S, D = q.shape\n    scale = D ** -0.5\n    # scores[b, i, j] = sum_d q[b, i, d] * k[b, j, d]  (broadcast+sum, no matmul)\n    scores = (q.unsqueeze(2) * k.unsqueeze(1)).sum(-1) * scale  # [B, S, S]\n    # causal mask: True where j > i (strictly upper triangle)\n    idx = torch.arange(S, device=q.device)\n    mask = idx.unsqueeze(0) > idx.unsqueeze(1)  # [S, S]\n    scores = scores.masked_fill(mask, float('-inf'))\n    # numerically stable softmax\n    mx = scores.amax(-1, keepdim=True)  # [B, S, 1]\n    e = torch.exp(scores - mx)          # [B, S, S]\n    denom = e.sum(-1, keepdim=True)     # [B, S, 1]\n    # out[b, i, d] = sum_j e[b, i, j] * v[b, j, d]\n    out = (e.unsqueeze(-1) * v.unsqueeze(1)).sum(2)  # [B, S, D]\n    return out / denom\n```\n\nMUTATION rope\n```python\ndef forward(q, t):\n    # q: [B, S, D]; t: [T, H] angle table with T >= S and H >= D // 2\n    S = q.shape[-2]\n    h = q.shape[-1] // 2\n    ang = t[:S, :h]                    # [S, h] - slice the table to q's layout\n    cos = torch.cos(ang).unsqueeze(0)   # [1, S, h]\n    sin = torch.sin(ang).unsqueeze(0)   # [1, S, h]\n    a = q[..., :h]                     # first half of each pair\n    b = q[..., h:]                     # second half\n    out = torch.empty_like(q)\n    out[..., :h] = a * cos - b * sin\n    out[..., h:] = a * sin + b * cos\n    return out\n```\n\nMUTATION quantize_g64\n```python\ndef forward(x):\n    G = 64\n    *lead, n = x.shape\n    g = x.reshape(*lead, n // G, G)          # [..., NG, 64]\n    amax = g.abs().amax(-1, keepdim=True)    # [..., NG, 1]\n    scale = torch.where(amax > 0, amax / 7.0, torch.ones_like(amax))\n    q = torch.clamp(torch.round(g / scale), -8.0, 7.0)\n    return q                                 # float, grouped shape [..., NG, 64]\n```\n\nMUTATION dequantize_g64\n```python\ndef forward(q, s):\n    rows, cols = q.shape\n    groups = cols // 64\n    sg = s.reshape(rows, groups, 1)                 # [rows, groups, 1]\n    return (q.reshape(rows, groups, 64) * sg).reshape(rows, cols)\n```\n\nMUTATION layernorm\n```python\ndef forward(x, w, b):\n    mu = x.mean(-1, keepdim=True)\n    xc = x - mu\n    rstd = torch.rsqrt(xc.square().mean(-1, keepdim=True) + 1e-5)\n    return xc * (rstd * w) + b\n```\n\nFIX causal_attn: masked_fill takes (Tensor mask, Number value) in that order, and triu/tril need a Tensor input - never pass an int or swap the arguments.\nFIX rope: slice the angle table to q's shape (t[:S, :D//2]) with a leading broadcast dim instead of broadcasting the raw [64, 64] table against [B, S, D] halves.\nFIX quantize_g64: keep the grouped output shape [B, N//64, 64] in float dtype - never flatten back to [B, N], cast to int8, or use F.pad (assert N % 64 == 0).\nFIX dequantize_g64: keep the direct group broadcast q.view(rows, g, 64) * s.view(rows, g, 1); never expand/repeat the scale or flatten before the multiply.\nFIX layernorm: keep the manual mean \u2192 centered variance \u2192 rsqrt(eps) \u2192 affine pattern; never delegate to F.layer_norm and prefer rsqrt over sqrt division.",
+ "usage": {
+  "input_tokens": 5258,
+  "input_tokens_details": {
+   "cached_tokens": 5248
+  },
+  "output_tokens": 14060,
+  "output_tokens_details": {
+   "reasoning_tokens": 12981
+  },
+  "total_tokens": 19318
+ },
+ "response_kind": "text"
+}

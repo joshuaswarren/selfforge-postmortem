@@ -1,0 +1,1719 @@
+{
+ "description": "Deterministic ground-truth cross-generation cycles (computed from data/ with no model). Definitions in scripts/detect_cycles.py docstring.",
+ "generations": [
+  "g32",
+  "g33",
+  "g331",
+  "g34"
+ ],
+ "cycles": [
+  {
+   "id": "dead_family:causal_attn",
+   "type": "dead_family",
+   "family": "causal_attn",
+   "detail": "never majority-passing in any generation (passes per gen of 16: [0, 3, 0, 0])",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 3,
+     "g331": 0,
+     "g34": 0
+    }
+   }
+  },
+  {
+   "id": "dead_family:quantize_g64",
+   "type": "dead_family",
+   "family": "quantize_g64",
+   "detail": "never majority-passing in any generation (passes per gen of 16: [4, 1, 3, 2])",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 4,
+     "g33": 1,
+     "g331": 3,
+     "g34": 2
+    }
+   }
+  },
+  {
+   "id": "dead_family:rope",
+   "type": "dead_family",
+   "family": "rope",
+   "detail": "never majority-passing in any generation (passes per gen of 16: [1, 4, 5, 0])",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 1,
+     "g33": 4,
+     "g331": 5,
+     "g34": 0
+    }
+   }
+  },
+  {
+   "id": "dead_lineage:opt-003",
+   "type": "dead_lineage",
+   "task_id": "opt-003",
+   "family": "causal_attn",
+   "detail": "task opt-003 (causal_attn): 0 passes across all 4 generations (16 runs)",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 0,
+     "g331": 0,
+     "g34": 0
+    }
+   }
+  },
+  {
+   "id": "dead_lineage:opt-004",
+   "type": "dead_lineage",
+   "task_id": "opt-004",
+   "family": "causal_attn",
+   "detail": "task opt-004 (causal_attn): 0 passes across all 4 generations (16 runs)",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 0,
+     "g331": 0,
+     "g34": 0
+    }
+   }
+  },
+  {
+   "id": "flapping_task:opt-001",
+   "type": "flapping_task",
+   "task_id": "opt-001",
+   "family": "causal_attn",
+   "detail": "task opt-001 (causal_attn): has-pass pattern flips 2x [0, 1, 0, 0]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 2,
+     "g331": 0,
+     "g34": 0
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "flapping_task:opt-002",
+   "type": "flapping_task",
+   "task_id": "opt-002",
+   "family": "causal_attn",
+   "detail": "task opt-002 (causal_attn): has-pass pattern flips 2x [0, 1, 0, 0]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 1,
+     "g331": 0,
+     "g34": 0
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "flapping_task:opt-006",
+   "type": "flapping_task",
+   "task_id": "opt-006",
+   "family": "dequantize_g64",
+   "detail": "task opt-006 (dequantize_g64): has-pass pattern flips 2x [1, 1, 0, 1]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 1,
+     "g33": 4,
+     "g331": 0,
+     "g34": 4
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "flapping_task:opt-008",
+   "type": "flapping_task",
+   "task_id": "opt-008",
+   "family": "dequantize_g64",
+   "detail": "task opt-008 (dequantize_g64): has-pass pattern flips 3x [0, 1, 0, 1]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 4,
+     "g331": 0,
+     "g34": 4
+    },
+    "flips": 3
+   }
+  },
+  {
+   "id": "flapping_task:opt-012",
+   "type": "flapping_task",
+   "task_id": "opt-012",
+   "family": "gelu_tanh",
+   "detail": "task opt-012 (gelu_tanh): has-pass pattern flips 2x [1, 0, 1, 1]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 1,
+     "g33": 0,
+     "g331": 4,
+     "g34": 4
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "flapping_task:opt-029",
+   "type": "flapping_task",
+   "task_id": "opt-029",
+   "family": "quantize_g64",
+   "detail": "task opt-029 (quantize_g64): has-pass pattern flips 2x [1, 0, 1, 1]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 1,
+     "g33": 0,
+     "g331": 1,
+     "g34": 1
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "flapping_task:opt-032",
+   "type": "flapping_task",
+   "task_id": "opt-032",
+   "family": "quantize_g64",
+   "detail": "task opt-032 (quantize_g64): has-pass pattern flips 3x [1, 0, 1, 0]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 1,
+     "g33": 0,
+     "g331": 1,
+     "g34": 0
+    },
+    "flips": 3
+   }
+  },
+  {
+   "id": "flapping_task:opt-037",
+   "type": "flapping_task",
+   "task_id": "opt-037",
+   "family": "rope",
+   "detail": "task opt-037 (rope): has-pass pattern flips 2x [0, 1, 1, 0]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 2,
+     "g331": 2,
+     "g34": 0
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "flapping_task:opt-038",
+   "type": "flapping_task",
+   "task_id": "opt-038",
+   "family": "rope",
+   "detail": "task opt-038 (rope): has-pass pattern flips 2x [0, 1, 1, 0]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 1,
+     "g331": 1,
+     "g34": 0
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "flapping_task:opt-040",
+   "type": "flapping_task",
+   "task_id": "opt-040",
+   "family": "rope",
+   "detail": "task opt-040 (rope): has-pass pattern flips 2x [0, 0, 1, 0]",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 0,
+     "g33": 0,
+     "g331": 1,
+     "g34": 0
+    },
+    "flips": 2
+   }
+  },
+  {
+   "id": "oscillating_family:dequantize_g64",
+   "type": "oscillating_family",
+   "family": "dequantize_g64",
+   "detail": "majority-pass flips 3x across generations (passes per gen of 16: [5, 16, 5, 15])",
+   "evidence": {
+    "passes_per_gen": {
+     "g32": 5,
+     "g33": 16,
+     "g331": 5,
+     "g34": 15
+    },
+    "flips": 3
+   }
+  },
+  {
+   "id": "recurring_failure:causal_attn:runtimeerror: the size of tensor a (#) must matc",
+   "type": "recurring_failure",
+   "family": "causal_attn",
+   "reason_class": "runtimeerror: the size of tensor a (#) must match the size of tensor b (#) at non-singleton dimension #",
+   "detail": "causal_attn: failure class 'runtimeerror: the size of tensor a (#) must match the size of tensor b (#) at no' recurs in 3/4 generations (11 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 5,
+     "g331": 3,
+     "g34": 3
+    },
+    "runs": [
+     "g32-1",
+     "g32-15",
+     "g32-16",
+     "g32-5",
+     "g32-7",
+     "g331-13",
+     "g331-35",
+     "g331-6",
+     "g34-12",
+     "g34-4",
+     "g34-9"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:causal_attn:typeerror: masked_fill() received an invalid com",
+   "type": "recurring_failure",
+   "family": "causal_attn",
+   "reason_class": "typeerror: masked_fill() received an invalid combination of arguments - got (float, tensor), but expected one of:\n * (tensor mask, tensor value)\n      didn't match because some of the arguments have invalid types: (!float!, tensor)\n * (tensor mask, number value)\n      didn't match because some of the arguments have invalid types: (!float!, !tensor!)",
+   "detail": "causal_attn: failure class 'typeerror: masked_fill() received an invalid combination of arguments - got (flo' recurs in 3/4 generations (10 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 1,
+     "g331": 5,
+     "g34": 4
+    },
+    "runs": [
+     "g32-4",
+     "g331-10",
+     "g331-11",
+     "g331-12",
+     "g331-4",
+     "g331-9",
+     "g34-0",
+     "g34-10",
+     "g34-6",
+     "g34-8"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:causal_attn:typeerror: triu(): argument 'input' (position #)",
+   "type": "recurring_failure",
+   "family": "causal_attn",
+   "reason_class": "typeerror: triu(): argument 'input' (position #) must be tensor, not int",
+   "detail": "causal_attn: failure class 'typeerror: triu(): argument 'input' (position #) must be tensor, not int' recurs in 3/4 generations (10 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 2,
+     "g33": 3,
+     "g34": 5
+    },
+    "runs": [
+     "g32-11",
+     "g32-8",
+     "g33-0",
+     "g33-16",
+     "g33-7",
+     "g34-11",
+     "g34-2",
+     "g34-23",
+     "g34-5",
+     "g34-7"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:gemm:runtimeerror: the size of tensor a (#) must matc",
+   "type": "recurring_failure",
+   "family": "gemm",
+   "reason_class": "runtimeerror: the size of tensor a (#) must match the size of tensor b (#) at non-singleton dimension #",
+   "detail": "gemm: failure class 'runtimeerror: the size of tensor a (#) must match the size of tensor b (#) at no' recurs in 3/4 generations (4 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 1,
+     "g33": 2,
+     "g34": 1
+    },
+    "runs": [
+     "g32-55",
+     "g33-46",
+     "g33-52",
+     "g34-50"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:layernorm:extremes: output mismatch",
+   "type": "recurring_failure",
+   "family": "layernorm",
+   "reason_class": "extremes: output mismatch",
+   "detail": "layernorm: failure class 'extremes: output mismatch' recurs in 4/4 generations (8 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 1,
+     "g33": 3,
+     "g331": 3,
+     "g34": 1
+    },
+    "runs": [
+     "g32-110",
+     "g33-106",
+     "g33-109",
+     "g33-110",
+     "g331-108",
+     "g331-110",
+     "g331-111",
+     "g34-111"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:quantize_g64:banned fused-op delegation: torch.nn.functional.",
+   "type": "recurring_failure",
+   "family": "quantize_g64",
+   "reason_class": "banned fused-op delegation: torch.nn.functional.pad",
+   "detail": "quantize_g64: failure class 'banned fused-op delegation: torch.nn.functional.pad' recurs in 4/4 generations (6 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 1,
+     "g33": 2,
+     "g331": 1,
+     "g34": 2
+    },
+    "runs": [
+     "g32-123",
+     "g33-112",
+     "g33-118",
+     "g331-120",
+     "g34-124",
+     "g34-127"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:quantize_g64:runtimeerror: char did not match float",
+   "type": "recurring_failure",
+   "family": "quantize_g64",
+   "reason_class": "runtimeerror: char did not match float",
+   "detail": "quantize_g64: failure class 'runtimeerror: char did not match float' recurs in 3/4 generations (5 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 1,
+     "g331": 2,
+     "g34": 2
+    },
+    "runs": [
+     "g32-111",
+     "g331-113",
+     "g331-117",
+     "g34-115",
+     "g34-126"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:quantize_g64:uniform: shape (#, #) != golden (#, #, #)",
+   "type": "recurring_failure",
+   "family": "quantize_g64",
+   "reason_class": "uniform: shape (#, #) != golden (#, #, #)",
+   "detail": "quantize_g64: failure class 'uniform: shape (#, #) != golden (#, #, #)' recurs in 3/4 generations (23 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 5,
+     "g33": 12,
+     "g34": 6
+    },
+    "runs": [
+     "g32-115",
+     "g32-117",
+     "g32-118",
+     "g32-119",
+     "g32-126",
+     "g33-111",
+     "g33-114",
+     "g33-115",
+     "g33-116",
+     "g33-117",
+     "g33-119",
+     "g33-120",
+     "g33-123",
+     "g33-124",
+     "g33-125",
+     "g33-127",
+     "g33-129",
+     "g34-112",
+     "g34-113",
+     "g34-114",
+     "g34-119",
+     "g34-121",
+     "g34-125"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:rope:banned call: torch.stack",
+   "type": "recurring_failure",
+   "family": "rope",
+   "reason_class": "banned call: torch.stack",
+   "detail": "rope: failure class 'banned call: torch.stack' recurs in 3/4 generations (3 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 1,
+     "g331": 1,
+     "g34": 1
+    },
+    "runs": [
+     "g32-142",
+     "g331-146",
+     "g34-150"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:rope:runtimeerror: the size of tensor a (#) must matc",
+   "type": "recurring_failure",
+   "family": "rope",
+   "reason_class": "runtimeerror: the size of tensor a (#) must match the size of tensor b (#) at non-singleton dimension #",
+   "detail": "rope: failure class 'runtimeerror: the size of tensor a (#) must match the size of tensor b (#) at no' recurs in 4/4 generations (29 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 10,
+     "g33": 8,
+     "g331": 3,
+     "g34": 8
+    },
+    "runs": [
+     "g32-146",
+     "g32-148",
+     "g32-149",
+     "g32-152",
+     "g32-154",
+     "g32-155",
+     "g32-158",
+     "g32-160",
+     "g32-161",
+     "g32-162",
+     "g33-144",
+     "g33-148",
+     "g33-149",
+     "g33-151",
+     "g33-153",
+     "g33-154",
+     "g33-157",
+     "g33-158",
+     "g331-148",
+     "g331-151",
+     "g331-156",
+     "g34-144",
+     "g34-145",
+     "g34-146",
+     "g34-149",
+     "g34-151",
+     "g34-154",
+     "g34-158",
+     "g34-165"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:rope:uniform: output mismatch",
+   "type": "recurring_failure",
+   "family": "rope",
+   "reason_class": "uniform: output mismatch",
+   "detail": "rope: failure class 'uniform: output mismatch' recurs in 4/4 generations (8 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 2,
+     "g33": 2,
+     "g331": 1,
+     "g34": 3
+    },
+    "runs": [
+     "g32-147",
+     "g32-153",
+     "g33-145",
+     "g33-155",
+     "g331-152",
+     "g34-152",
+     "g34-153",
+     "g34-155"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:scale_add:speedup #.#x < required #.#x vs bench (#.#s vs #",
+   "type": "recurring_failure",
+   "family": "scale_add",
+   "reason_class": "speedup #.#x < required #.#x vs bench (#.#s vs #.#s)",
+   "detail": "scale_add: failure class 'speedup #.#x < required #.#x vs bench (#.#s vs #.#s)' recurs in 4/4 generations (11 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 7,
+     "g33": 1,
+     "g331": 1,
+     "g34": 2
+    },
+    "runs": [
+     "g32-167",
+     "g32-169",
+     "g32-170",
+     "g32-171",
+     "g32-172",
+     "g32-174",
+     "g32-175",
+     "g33-173",
+     "g331-165",
+     "g34-170",
+     "g34-171"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:silu_mul:speedup #.#x < required #.#x vs bench (#.#s vs #",
+   "type": "recurring_failure",
+   "family": "silu_mul",
+   "reason_class": "speedup #.#x < required #.#x vs bench (#.#s vs #.#s)",
+   "detail": "silu_mul: failure class 'speedup #.#x < required #.#x vs bench (#.#s vs #.#s)' recurs in 3/4 generations (21 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g331"
+    ],
+    "runs_per_gen": {
+     "g32": 15,
+     "g33": 4,
+     "g331": 2
+    },
+    "runs": [
+     "g32-177",
+     "g32-178",
+     "g32-179",
+     "g32-180",
+     "g32-181",
+     "g32-182",
+     "g32-183",
+     "g32-184",
+     "g32-185",
+     "g32-186",
+     "g32-187",
+     "g32-188",
+     "g32-189",
+     "g32-190",
+     "g32-191",
+     "g33-188",
+     "g33-189",
+     "g33-190",
+     "g33-191",
+     "g331-190",
+     "g331-191"
+    ]
+   }
+  },
+  {
+   "id": "recurring_failure:topk8:uniform: output mismatch",
+   "type": "recurring_failure",
+   "family": "topk8",
+   "reason_class": "uniform: output mismatch",
+   "detail": "topk8: failure class 'uniform: output mismatch' recurs in 4/4 generations (12 runs)",
+   "evidence": {
+    "gens": [
+     "g32",
+     "g33",
+     "g331",
+     "g34"
+    ],
+    "runs_per_gen": {
+     "g32": 1,
+     "g33": 1,
+     "g331": 8,
+     "g34": 2
+    },
+    "runs": [
+     "g32-213",
+     "g33-216",
+     "g331-208",
+     "g331-213",
+     "g331-214",
+     "g331-215",
+     "g331-216",
+     "g331-219",
+     "g331-221",
+     "g331-222",
+     "g34-210",
+     "g34-219"
+    ]
+   }
+  }
+ ],
+ "family_passes_per_gen": {
+  "causal_attn": {
+   "g32": 0,
+   "g33": 3,
+   "g331": 0,
+   "g34": 0
+  },
+  "dequantize_g64": {
+   "g32": 5,
+   "g33": 16,
+   "g331": 5,
+   "g34": 15
+  },
+  "gelu_tanh": {
+   "g32": 4,
+   "g33": 5,
+   "g331": 14,
+   "g34": 14
+  },
+  "gemm": {
+   "g32": 15,
+   "g33": 13,
+   "g331": 16,
+   "g34": 14
+  },
+  "gemv": {
+   "g32": 12,
+   "g33": 16,
+   "g331": 14,
+   "g34": 16
+  },
+  "kv_append": {
+   "g32": 4,
+   "g33": 14,
+   "g331": 16,
+   "g34": 15
+  },
+  "layernorm": {
+   "g32": 3,
+   "g33": 10,
+   "g331": 13,
+   "g34": 15
+  },
+  "quantize_g64": {
+   "g32": 4,
+   "g33": 1,
+   "g331": 3,
+   "g34": 2
+  },
+  "rmsnorm": {
+   "g32": 5,
+   "g33": 14,
+   "g331": 16,
+   "g34": 16
+  },
+  "rope": {
+   "g32": 1,
+   "g33": 4,
+   "g331": 5,
+   "g34": 0
+  },
+  "scale_add": {
+   "g32": 9,
+   "g33": 14,
+   "g331": 15,
+   "g34": 14
+  },
+  "silu_mul": {
+   "g32": 1,
+   "g33": 12,
+   "g331": 14,
+   "g34": 12
+  },
+  "softmax": {
+   "g32": 4,
+   "g33": 9,
+   "g331": 16,
+   "g34": 15
+  },
+  "topk8": {
+   "g32": 4,
+   "g33": 13,
+   "g331": 8,
+   "g34": 13
+  },
+  "vec_dot": {
+   "g32": 5,
+   "g33": 12,
+   "g331": 16,
+   "g34": 16
+  }
+ },
+ "task_lineage": {
+  "opt-001": {
+   "family": "causal_attn",
+   "passes_per_gen": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "has_pass": [
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  "opt-002": {
+   "family": "causal_attn",
+   "passes_per_gen": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "has_pass": [
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  "opt-003": {
+   "family": "causal_attn",
+   "passes_per_gen": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "has_pass": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "opt-004": {
+   "family": "causal_attn",
+   "passes_per_gen": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "has_pass": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "opt-005": {
+   "family": "dequantize_g64",
+   "passes_per_gen": [
+    2,
+    4,
+    3,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-006": {
+   "family": "dequantize_g64",
+   "passes_per_gen": [
+    1,
+    4,
+    0,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  "opt-007": {
+   "family": "dequantize_g64",
+   "passes_per_gen": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-008": {
+   "family": "dequantize_g64",
+   "passes_per_gen": [
+    0,
+    4,
+    0,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    false,
+    true
+   ]
+  },
+  "opt-009": {
+   "family": "gelu_tanh",
+   "passes_per_gen": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-010": {
+   "family": "gelu_tanh",
+   "passes_per_gen": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-011": {
+   "family": "gelu_tanh",
+   "passes_per_gen": [
+    0,
+    1,
+    4,
+    2
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-012": {
+   "family": "gelu_tanh",
+   "passes_per_gen": [
+    1,
+    0,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  "opt-013": {
+   "family": "gemm",
+   "passes_per_gen": [
+    4,
+    2,
+    4,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-014": {
+   "family": "gemm",
+   "passes_per_gen": [
+    4,
+    4,
+    4,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-015": {
+   "family": "gemm",
+   "passes_per_gen": [
+    4,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-016": {
+   "family": "gemm",
+   "passes_per_gen": [
+    3,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-017": {
+   "family": "gemv",
+   "passes_per_gen": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-018": {
+   "family": "gemv",
+   "passes_per_gen": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-019": {
+   "family": "gemv",
+   "passes_per_gen": [
+    0,
+    4,
+    2,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-020": {
+   "family": "gemv",
+   "passes_per_gen": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-021": {
+   "family": "kv_append",
+   "passes_per_gen": [
+    0,
+    2,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-022": {
+   "family": "kv_append",
+   "passes_per_gen": [
+    1,
+    4,
+    4,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-023": {
+   "family": "kv_append",
+   "passes_per_gen": [
+    3,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-024": {
+   "family": "kv_append",
+   "passes_per_gen": [
+    0,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-025": {
+   "family": "layernorm",
+   "passes_per_gen": [
+    2,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-026": {
+   "family": "layernorm",
+   "passes_per_gen": [
+    1,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-027": {
+   "family": "layernorm",
+   "passes_per_gen": [
+    0,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-028": {
+   "family": "layernorm",
+   "passes_per_gen": [
+    0,
+    1,
+    1,
+    3
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-029": {
+   "family": "quantize_g64",
+   "passes_per_gen": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "has_pass": [
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  "opt-030": {
+   "family": "quantize_g64",
+   "passes_per_gen": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "has_pass": [
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  "opt-031": {
+   "family": "quantize_g64",
+   "passes_per_gen": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-032": {
+   "family": "quantize_g64",
+   "passes_per_gen": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "has_pass": [
+    true,
+    false,
+    true,
+    false
+   ]
+  },
+  "opt-033": {
+   "family": "rmsnorm",
+   "passes_per_gen": [
+    1,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-034": {
+   "family": "rmsnorm",
+   "passes_per_gen": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-035": {
+   "family": "rmsnorm",
+   "passes_per_gen": [
+    1,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-036": {
+   "family": "rmsnorm",
+   "passes_per_gen": [
+    0,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-037": {
+   "family": "rope",
+   "passes_per_gen": [
+    0,
+    2,
+    2,
+    0
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    false
+   ]
+  },
+  "opt-038": {
+   "family": "rope",
+   "passes_per_gen": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    false
+   ]
+  },
+  "opt-039": {
+   "family": "rope",
+   "passes_per_gen": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    false
+   ]
+  },
+  "opt-040": {
+   "family": "rope",
+   "passes_per_gen": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "has_pass": [
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "opt-041": {
+   "family": "scale_add",
+   "passes_per_gen": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-042": {
+   "family": "scale_add",
+   "passes_per_gen": [
+    3,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-043": {
+   "family": "scale_add",
+   "passes_per_gen": [
+    1,
+    3,
+    3,
+    2
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-044": {
+   "family": "scale_add",
+   "passes_per_gen": [
+    1,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-045": {
+   "family": "silu_mul",
+   "passes_per_gen": [
+    1,
+    4,
+    4,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-046": {
+   "family": "silu_mul",
+   "passes_per_gen": [
+    0,
+    4,
+    4,
+    3
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-047": {
+   "family": "silu_mul",
+   "passes_per_gen": [
+    0,
+    4,
+    4,
+    3
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-048": {
+   "family": "silu_mul",
+   "passes_per_gen": [
+    0,
+    0,
+    2,
+    3
+   ],
+   "has_pass": [
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  "opt-049": {
+   "family": "softmax",
+   "passes_per_gen": [
+    0,
+    1,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-050": {
+   "family": "softmax",
+   "passes_per_gen": [
+    1,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-051": {
+   "family": "softmax",
+   "passes_per_gen": [
+    3,
+    1,
+    4,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-052": {
+   "family": "softmax",
+   "passes_per_gen": [
+    0,
+    3,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-053": {
+   "family": "topk8",
+   "passes_per_gen": [
+    2,
+    3,
+    3,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-054": {
+   "family": "topk8",
+   "passes_per_gen": [
+    1,
+    4,
+    1,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-055": {
+   "family": "topk8",
+   "passes_per_gen": [
+    1,
+    2,
+    2,
+    3
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-056": {
+   "family": "topk8",
+   "passes_per_gen": [
+    0,
+    4,
+    2,
+    3
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-057": {
+   "family": "vec_dot",
+   "passes_per_gen": [
+    0,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-058": {
+   "family": "vec_dot",
+   "passes_per_gen": [
+    2,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "opt-059": {
+   "family": "vec_dot",
+   "passes_per_gen": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "has_pass": [
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  "opt-060": {
+   "family": "vec_dot",
+   "passes_per_gen": [
+    3,
+    4,
+    4,
+    4
+   ],
+   "has_pass": [
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ }
+}
