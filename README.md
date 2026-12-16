@@ -178,9 +178,9 @@ measured win is detection coverage (F1 0.983 vs 0.278), not mutation validity �
 we then verified the mutations on real hardware (below).
 
 **Hardware verification (real GPU, closes the PR #1 disclosure gap).** All 10 synthesized
-mutations (5 full-lineage + 5 RAG) were compiled and run on an **NVIDIA GeForce RTX 5060 Ti
-(sm_120, 16 GB, driver 620.73.04)** on host `jw16-linux`, torch 2.11.0+cu128, CUDA toolkit
-nvcc 13.5 (`/opt/cuda/bin/nvcc`). Script: `scripts/hardware_verify.py`; verbatim receipt:
+mutations (5 full-lineage + 5 RAG) were compiled and run on a real **NVIDIA GeForce RTX 5060 Ti
+(sm_120, 16 GB, NVIDIA driver 620.73.04, CUDA runtime 12.8)**, torch 2.11.0+cu128, CUDA toolkit
+nvcc 13.5. Script: `scripts/hardware_verify.py`; verbatim receipt:
 `results/hardware_verification.json`.
 
 | check | result |
@@ -189,12 +189,16 @@ nvcc 13.5 (`/opt/cuda/bin/nvcc`). Script: `scripts/hardware_verify.py`; verbatim
 | eager CUDA run numerically correct vs independent reference (allclose rtol=1e-4/atol=1e-5) | **10/10** (max abs err ≤ 9.5e-7) |
 | `torch.compile` (Inductor → Triton kernels) compile pass | **10/10** |
 | compiled output numerically correct | **10/10** |
-| runtime (CUDA events, median of 50) vs reference | median speedup **1.06x**; per-family: quantize_g64 ≈ 4.0x (vs loop reference), rope ≈ 1.5x, dequantize_g64 ≈ 1.05x, causal_attn ≈ 0.6x (fused SDPA reference is faster), layernorm ≈ 0.27x (F.layer_norm is faster) |
+| runtime (CUDA events, median of 50) vs reference, per family | quantize_g64 ≈ 4.0x (vs loop reference), rope ≈ 1.5x, dequantize_g64 ≈ 1.05x, causal_attn ≈ 0.6x (fused SDPA reference is faster), layernorm ≈ 0.27x (F.layer_norm is faster) — shown per family only, since the references mix loop-style and fused-PyTorch baselines and a cross-family median would not be comparable |
+
+The mutations are plain PyTorch, so what actually ran on the GPU was PyTorch's eager kernels
+and, under `torch.compile`, Inductor/Triton compiled kernels; the nvcc row verifies only that
+the sm_120 CUDA toolchain itself works (it compiles and runs a trivial add kernel).
 
 Honest reading: the synthesized mutations are **numerically correct and compilable on real
 hardware** — the static screen's "valid" now has a measured hardware counterpart. Speed vs the
-hand-written references is mixed (median 1.06x): these are correctness-grade kernels, not
-optimized ones, and the reference for causal_attn/layernorm is PyTorch's own fused kernels.
+hand-written references is mixed per family (above): these are correctness-grade kernels,
+not optimized ones, and the reference for causal_attn/layernorm is PyTorch's own fused kernels.
 
 **Interactive studio**: `docs/index.html` — a zero-dependency, GitHub-Pages-ready single
 file (built byte-reproducibly by `scripts/build_studio.py`) to explore all 960 runs, the 30

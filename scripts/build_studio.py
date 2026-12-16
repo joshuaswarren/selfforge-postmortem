@@ -401,11 +401,11 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
       return;
     }
     const d = hw.device || {};
-    $('#hwEnv').innerHTML = `<p class="small">measured ${esc(hw.measured_at_utc)} on host <b>${esc(hw.host)}</b> ·
+    $('#hwEnv').innerHTML = `<p class="small">measured ${esc(hw.measured_at_utc)} on <b>${esc(hw.host)}</b> ·
       <b>${esc(d.name || 'n/a')}</b> (sm_${(d.capability || []).join('') || '?'}, ${esc(d.total_mem_mb || '?')} MiB) ·
-      torch ${esc(hw.torch_version)} · CUDA ${esc(d.driver || '?')} ·
+      torch ${esc(hw.torch_version)} · CUDA runtime ${esc(d.cuda_runtime || '?')} · NVIDIA driver ${esc(d.driver_version || '?')} ·
       nvcc ${esc((hw.nvcc.arch_probe && hw.nvcc.arch_probe.compile_rc === 0) ? 'probe sm_' + (d.capability || []).join('') + ' PASS' : 'see receipt')}
-      · driver probe: ${esc(hw.nvcc.arch_probe ? (hw.nvcc.arch_probe.pass ? 'PASS' : 'FAIL') : 'n/a')}</p>`;
+      · nvcc probe: ${esc(hw.nvcc.arch_probe ? (hw.nvcc.arch_probe.pass ? 'PASS' : 'FAIL') : 'n/a')}</p>`;
     const rows = [];
     for (const [arm, a] of Object.entries(hw.arms)) {
       for (const m of a.mutations) {
@@ -423,11 +423,16 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
       <th>torch.compile (Inductor/Triton)</th><th>mut ms (median)</th><th>ref ms (median)</th><th>speedup</th></tr></thead>
       <tbody>${rows.join('')}</tbody></table>`;
     const s = hw.summary || {};
+    const famSp = s.speedup_vs_reference_by_family
+      ? Object.entries(s.speedup_vs_reference_by_family).map(([f, v]) => f + ' ' + v.toFixed(2) + 'x').join(', ')
+      : 'n/a';
     $('#hwSummary').innerHTML = `<p class="small">summary: ${s.mutations_total} mutations · eager correct
       ${s.eager_correct}/${s.mutations_total} · torch.compile pass ${s.compiled_ok}/${s.mutations_total}
       (correct ${s.compiled_correct}/${s.mutations_total}) · nvcc sm_${(d.capability || []).join('')} probe
       ${s.nvcc_sm120_probe_pass === true ? 'PASS' : s.nvcc_sm120_probe_pass === false ? 'FAIL' : 'n/a'} ·
-      median speedup vs reference ${s.median_speedup_vs_reference !== null ? s.median_speedup_vs_reference.toFixed(3) + 'x' : 'n/a'}.
+      speedup vs reference by family (references mix loop-style and fused-PyTorch baselines, so no
+      cross-family median): ${esc(famSp)}.
+      ${esc(s.execution_note || '')}
       Full verbatim receipt in <code>results/hardware_verification.json</code>.</p>`;
   })();
 

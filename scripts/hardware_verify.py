@@ -24,12 +24,14 @@ Usage:
 import argparse
 import json
 import math
+import os
 import pathlib
 import platform
-import socket
+import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 
@@ -144,24 +146,34 @@ def compare(out, ref):
     return {"correct": correct, "max_abs_err": max_abs}
 
 
-def nvcc_receipt():
-    """Prove the nvcc toolchain: compile + run a trivial kernel for sm_120."""
-    rec = {"nvcc_path": None, "nvcc_version": None, "arch_probe": None}
-    nvcc = None
-    for cand in ("/opt/cuda/bin/nvcc", "nvcc"):
-        p = subprocess.run(["sh", "-c", f"command -v {cand}"], capture_output=True, text=True)
+def nvidia_driver_version():
+    """Real NVIDIA driver version via nvidia-smi (distinct from the CUDA runtime)."""
+    try:
+        p = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+                           capture_output=True, text=True, timeout=60)
         if p.returncode == 0 and p.stdout.strip():
-            nvcc = p.stdout.strip()
-            break
+            return p.stdout.strip().splitlines()[0]
+    except Exception:
+        pass
+    return None
+
+
+def nvcc_receipt():
+    """Prove the nvcc toolchain: compile + run a trivial kernel for the GPU's arch.
+
+    The receipt records only neutral command strings ("nvcc ..."), never the
+    local absolute install path or temp paths of the machine that ran it."""
+    rec = {"nvcc_cmd": "nvcc", "nvcc_version": None, "arch_probe": None}
+    nvcc = os.environ.get("NVCC") or shutil.which("nvcc")
     if nvcc is None:
-        rec["error"] = "nvcc not found"
+        rec["error"] = "nvcc not found on PATH (set NVCC or add it to PATH)"
         return rec
-    rec["nvcc_path"] = nvcc
     v = subprocess.run([nvcc, "--version"], capture_output=True, text=True)
     rec["nvcc_version"] = v.stdout.strip().splitlines()[-2:] if v.stdout else v.stderr
     cap = torch.cuda.get_device_capability(0)
     arch = f"compute_{cap[0]}{cap[1]},sm_{cap[0]}{cap[1]}"
-    src = pathlib.Path("/tmp/hw_probe.cu")
+    tmp = tempfile.mkdtemp(prefix="hw_probe_")
+    src = pathlib.Path(tmp) / "hw_probe.cu"
     src.write_text(
         "#include <cstdio>\n"
         "__global__ void add1(float* x){ x[threadIdx.x] += 1.0f; }\n"
@@ -169,13 +181,13 @@ def nvcc_receipt():
         "cudaMalloc(&d,64*sizeof(float)); cudaMemcpy(d,h,64*sizeof(float),cudaMemcpyHostToDevice); "
         "add1<<<1,64>>>(d); cudaMemcpy(h,d,64*sizeof(float),cudaMemcpyDeviceToHost); "
         "printf(\"%f %s\\n\", h[63], cudaGetErrorString(cudaGetLastError())); return 0; }\n")
-    binp = "/tmp/hw_probe"
+    binp = str(pathlib.Path(tmp) / "hw_probe")
     gencode = f"arch={arch.split(',')[0]},code={arch.split(',')[1]}"
     c = subprocess.run([nvcc, f"-gencode={gencode}", "-o", binp, str(src)],
                        capture_output=True, text=True)
     rec["arch_probe"] = {
         "arch": arch,
-        "compile_cmd": f"{nvcc} -gencode={gencode} -o {binp} {src}",
+        "compile_cmd": f"nvcc -gencode={gencode} -o hw_probe hw_probe.cu",
         "compile_rc": c.returncode,
         "compile_stderr_tail": c.stderr.strip().splitlines()[-3:] if c.stderr else [],
     }
@@ -198,13 +210,16 @@ def main():
 
     syn = json.loads(pathlib.Path(args.synthesis).read_text())
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    # Neutral host label derived from the GPU name (never the machine hostname).
+    host_label = (f"{torch.cuda.get_device_name(0)} host"
+                  if torch.cuda.is_available() else "local CPU host")
     receipt = {
         "description": "Hardware verification of all 10 synthesized mutations "
                        "(5 full-lineage Savant + 5 RAG) compiled and run on a real NVIDIA GPU. "
                        "Correctness vs independent reference implementations; runtime via CUDA "
                        "events (median of iters); torch.compile = Inductor/Triton compile pass/fail.",
         "measured_at_utc": datetime.now(timezone.utc).isoformat(),
-        "host": socket.gethostname(),
+        "host": host_label,
         "platform": platform.platform(),
         "python": sys.version.split()[0],
         "torch_version": torch.__version__,
@@ -212,7 +227,8 @@ def main():
         "device": None if not torch.cuda.is_available() else {
             "name": torch.cuda.get_device_name(0),
             "capability": list(torch.cuda.get_device_capability(0)),
-            "driver": torch.version.cuda,
+            "driver_version": nvidia_driver_version(),
+            "cuda_runtime": torch.version.cuda,
             "total_mem_mb": torch.cuda.get_device_properties(0).total_memory // 2**20,
         },
         "nvcc": nvcc_receipt() if device == "cuda" else {"error": "no cuda device"},
@@ -279,16 +295,25 @@ def main():
 
     # summary
     allm = [m for a in receipt["arms"].values() for m in a["mutations"]]
+    by_fam = {}
+    for m in allm:
+        sp = m.get("timing", {}).get("speedup_vs_reference")
+        if sp is not None:
+            by_fam.setdefault(m["family"], []).append(sp)
     receipt["summary"] = {
         "mutations_total": len(allm),
         "eager_correct": sum(1 for m in allm if m.get("eager", {}).get("correct")),
         "compiled_ok": sum(1 for m in allm if m.get("compiled", {}).get("compile_ok")),
         "compiled_correct": sum(1 for m in allm if m.get("compiled", {}).get("correct")),
         "nvcc_sm120_probe_pass": receipt["nvcc"].get("arch_probe", {}).get("pass"),
-        "median_speedup_vs_reference": statistics.median(
-            [m["timing"]["speedup_vs_reference"] for m in allm
-             if m.get("timing", {}).get("speedup_vs_reference")]) if any(
-            m.get("timing", {}).get("speedup_vs_reference") for m in allm) else None,
+        # Per-family only: references mix loop-style (quantize, rope) and fused
+        # PyTorch (SDPA, layer_norm) baselines, so a single median across families
+        # would not be comparable.
+        "speedup_vs_reference_by_family": {f: statistics.median(v) for f, v in sorted(by_fam.items())},
+        "execution_note": "The mutations are plain PyTorch and ran as PyTorch eager kernels and, "
+                          "under torch.compile, as Inductor/Triton compiled kernels; the nvcc row "
+                          "compiles and runs a trivial add kernel and verifies only that the "
+                          "CUDA toolchain for this GPU's arch works.",
     }
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

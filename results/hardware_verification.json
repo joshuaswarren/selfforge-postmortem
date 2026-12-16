@@ -1,7 +1,7 @@
 {
  "description": "Hardware verification of all 10 synthesized mutations (5 full-lineage Savant + 5 RAG) compiled and run on a real NVIDIA GPU. Correctness vs independent reference implementations; runtime via CUDA events (median of iters); torch.compile = Inductor/Triton compile pass/fail.",
- "measured_at_utc": "2026-12-16T02:36:26.349648+00:00",
- "host": "jw16-linux",
+ "measured_at_utc": "2026-12-16T02:53:29.773808+00:00",
+ "host": "NVIDIA GeForce RTX 5060 Ti host",
  "platform": "Linux-7.3.0-6-2-egpu-ARCH-aarch64-with-glibc2.43",
  "python": "3.12.15",
  "torch_version": "2.11.0+cu128",
@@ -12,18 +12,19 @@
    12,
    0
   ],
-  "driver": "12.8",
+  "driver_version": "620.73.04",
+  "cuda_runtime": "12.8",
   "total_mem_mb": 15909
  },
  "nvcc": {
-  "nvcc_path": "/opt/cuda/bin/nvcc",
+  "nvcc_cmd": "nvcc",
   "nvcc_version": [
    "Cuda compilation tools, release 13.5, V13.5.37",
    "Build cuda_13.5.r13.5/compiler.39125733_0"
   ],
   "arch_probe": {
    "arch": "compute_120,sm_120",
-   "compile_cmd": "/opt/cuda/bin/nvcc -gencode=arch=compute_120,code=sm_120 -o /tmp/hw_probe /tmp/hw_probe.cu",
+   "compile_cmd": "nvcc -gencode=arch=compute_120,code=sm_120 -o hw_probe hw_probe.cu",
    "compile_rc": 0,
    "compile_stderr_tail": [],
    "run_rc": 0,
@@ -50,12 +51,12 @@
       "max_abs_err": 6.854534149169922e-07
      },
      "timing": {
-      "mutation_ms_median": 0.1489119976758957,
-      "reference_ms_median": 0.0894240029156208,
-      "speedup_vs_reference": 0.600515769792106,
+      "mutation_ms_median": 0.14897599816322327,
+      "reference_ms_median": 0.09910400211811066,
+      "speedup_vs_reference": 0.6652346910911708,
       "iters": 50,
-      "compiled_ms_median": 0.04583999887108803,
-      "compiled_speedup_vs_reference": 1.9507854519608607
+      "compiled_ms_median": 0.050592001527547836,
+      "compiled_speedup_vs_reference": 1.9588867632395917
      }
     },
     {
@@ -73,12 +74,12 @@
       "max_abs_err": 2.384185791015625e-07
      },
      "timing": {
-      "mutation_ms_median": 0.0745600014925003,
-      "reference_ms_median": 0.11745600029826164,
-      "speedup_vs_reference": 1.575321860878397,
+      "mutation_ms_median": 0.07711999863386154,
+      "reference_ms_median": 0.12201599776744843,
+      "speedup_vs_reference": 1.5821576754265414,
       "iters": 50,
-      "compiled_ms_median": 0.033215999603271484,
-      "compiled_speedup_vs_reference": 3.5361272188446575
+      "compiled_ms_median": 0.03463999927043915,
+      "compiled_speedup_vs_reference": 3.5224018573110545
      }
     },
     {
@@ -96,12 +97,12 @@
       "max_abs_err": 0.0
      },
      "timing": {
-      "mutation_ms_median": 0.06707199662923813,
-      "reference_ms_median": 0.27115200459957123,
-      "speedup_vs_reference": 4.0427006534254595,
+      "mutation_ms_median": 0.07039999961853027,
+      "reference_ms_median": 0.284975990653038,
+      "speedup_vs_reference": 4.047954434619462,
       "iters": 50,
-      "compiled_ms_median": 0.031055999919772148,
-      "compiled_speedup_vs_reference": 8.73106663124826
+      "compiled_ms_median": 0.0331839993596077,
+      "compiled_speedup_vs_reference": 8.587753018098148
      }
     },
     {
@@ -119,12 +120,12 @@
       "max_abs_err": 0.0
      },
      "timing": {
-      "mutation_ms_median": 0.01899200025945902,
-      "reference_ms_median": 0.020479999482631683,
-      "speedup_vs_reference": 1.0783487364597926,
+      "mutation_ms_median": 0.02011200040578842,
+      "reference_ms_median": 0.020896000787615776,
+      "speedup_vs_reference": 1.0389817206647287,
       "iters": 50,
-      "compiled_ms_median": 0.03384000062942505,
-      "compiled_speedup_vs_reference": 0.6052009190810599
+      "compiled_ms_median": 0.035023998469114304,
+      "compiled_speedup_vs_reference": 0.5966195095069681
      }
     },
     {
@@ -142,12 +143,12 @@
       "max_abs_err": 9.5367431640625e-07
      },
      "timing": {
-      "mutation_ms_median": 0.056223999708890915,
-      "reference_ms_median": 0.01595200039446354,
-      "speedup_vs_reference": 0.2837222623267229,
+      "mutation_ms_median": 0.05843199975788593,
+      "reference_ms_median": 0.018239999189972878,
+      "speedup_vs_reference": 0.3121577092269758,
       "iters": 50,
-      "compiled_ms_median": 0.032816000282764435,
-      "compiled_speedup_vs_reference": 0.4861043471785263
+      "compiled_ms_median": 0.035312000662088394,
+      "compiled_speedup_vs_reference": 0.5165382546437158
      }
     }
    ]
@@ -170,12 +171,12 @@
       "max_abs_err": 7.301568984985352e-07
      },
      "timing": {
-      "mutation_ms_median": 0.14854399859905243,
-      "reference_ms_median": 0.09196799993515015,
-      "speedup_vs_reference": 0.6191296908829598,
+      "mutation_ms_median": 0.14521600306034088,
+      "reference_ms_median": 0.0992639996111393,
+      "speedup_vs_reference": 0.6835610230223222,
       "iters": 50,
-      "compiled_ms_median": 0.047600001096725464,
-      "compiled_speedup_vs_reference": 1.932100794457269
+      "compiled_ms_median": 0.05092800036072731,
+      "compiled_speedup_vs_reference": 1.9491045968434662
      }
     },
     {
@@ -193,12 +194,12 @@
       "max_abs_err": 2.384185791015625e-07
      },
      "timing": {
-      "mutation_ms_median": 0.07652800157666206,
-      "reference_ms_median": 0.11527999863028526,
-      "speedup_vs_reference": 1.506376702059877,
+      "mutation_ms_median": 0.08046400174498558,
+      "reference_ms_median": 0.12140800058841705,
+      "speedup_vs_reference": 1.5088486522606124,
       "iters": 50,
-      "compiled_ms_median": 0.032287999987602234,
-      "compiled_speedup_vs_reference": 3.570366658651816
+      "compiled_ms_median": 0.034223999828100204,
+      "compiled_speedup_vs_reference": 3.547452115422608
      }
     },
     {
@@ -216,12 +217,12 @@
       "max_abs_err": 0.0
      },
      "timing": {
-      "mutation_ms_median": 0.06718399748206139,
-      "reference_ms_median": 0.2707040011882782,
-      "speedup_vs_reference": 4.029292857433172,
+      "mutation_ms_median": 0.07001599669456482,
+      "reference_ms_median": 0.2833759933710098,
+      "speedup_vs_reference": 4.04730356988559,
       "iters": 50,
-      "compiled_ms_median": 0.031279999762773514,
-      "compiled_speedup_vs_reference": 8.654220052470857
+      "compiled_ms_median": 0.0331679992377758,
+      "compiled_speedup_vs_reference": 8.543656532898925
      }
     },
     {
@@ -239,12 +240,12 @@
       "max_abs_err": 0.0
      },
      "timing": {
-      "mutation_ms_median": 0.019456000067293644,
-      "reference_ms_median": 0.020287999883294106,
-      "speedup_vs_reference": 1.0427631482896162,
+      "mutation_ms_median": 0.020432000048458576,
+      "reference_ms_median": 0.02099199965596199,
+      "speedup_vs_reference": 1.0274079681957353,
       "iters": 50,
-      "compiled_ms_median": 0.03673600032925606,
-      "compiled_speedup_vs_reference": 0.55226480023567
+      "compiled_ms_median": 0.03633600100874901,
+      "compiled_speedup_vs_reference": 0.577719040983831
      }
     },
     {
@@ -262,12 +263,12 @@
       "max_abs_err": 9.5367431640625e-07
      },
      "timing": {
-      "mutation_ms_median": 0.05788800120353699,
-      "reference_ms_median": 0.015519999898970127,
-      "speedup_vs_reference": 0.26810391750098717,
+      "mutation_ms_median": 0.0629120022058487,
+      "reference_ms_median": 0.018271999433636665,
+      "speedup_vs_reference": 0.29043741723320937,
       "iters": 50,
-      "compiled_ms_median": 0.07308799773454666,
-      "compiled_speedup_vs_reference": 0.21234676526969976
+      "compiled_ms_median": 0.07899199798703194,
+      "compiled_speedup_vs_reference": 0.23131456222485178
      }
     }
    ]
@@ -279,6 +280,13 @@
   "compiled_ok": 10,
   "compiled_correct": 10,
   "nvcc_sm120_probe_pass": true,
-  "median_speedup_vs_reference": 1.0605559423747044
+  "speedup_vs_reference_by_family": {
+   "causal_attn": 0.6743978570567466,
+   "dequantize_g64": 1.033194844430232,
+   "layernorm": 0.3012975632300926,
+   "quantize_g64": 4.047629002252526,
+   "rope": 1.545503163843577
+  },
+  "execution_note": "The mutations are plain PyTorch and ran as PyTorch eager kernels and, under torch.compile, as Inductor/Triton compiled kernels; the nvcc row compiles and runs a trivial add kernel and verifies only that the CUDA toolchain for this GPU's arch works."
  }
 }
