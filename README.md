@@ -8,6 +8,24 @@ score its predictions against measured hardware results across a causal
 ablation, plus a Savant-authored failure taxonomy distilled into
 machine-checkable triage rules evaluated on three held-out generations.
 
+## Contest entry: the four judging criteria
+
+Live studio (no key, no install): <https://joshuaswarren.github.io/selfforge-postmortem/>.
+How Savant is used: one live request of 122,454 input tokens holds every measured run of four
+SelfForge generations (960 kernels with source, compiler output, timings), laid out family, then
+task, then generation. Savant reads that lineage whole and reports the dead ends and oscillations
+that repeat across generations.
+
+| criterion | evidence in this repo | stated limit |
+|---|---|---|
+| Use of long context | Full lineage: 29 of 30 cross-generation cycles found, 0 false positives (F1 0.983). Same question over a 5-neighbor retrieval window of 5,265 tokens: 5 found (F1 0.278). Cycles that span generations are invisible to a window that holds one task's neighbors. | The pack is 122K tokens, about 3% of Savant's window. The baseline is a retrieval window, not another long-context model. |
+| Technical execution | Ground truth comes from `scripts/detect_cycles.py` with no model. CI rebuilds every chart, table and the studio page byte for byte and fails on drift. `scripts/contest_check.py` fails on a dead link, a claim that no longer matches `results/`, a gap in the studio, or a leaked key or path. All 10 synthesized kernels were compiled and run on a real GPU. | Hardware speedups are mixed per family; they are correctness-grade kernels. |
+| Usefulness | `results/triage_rules.json` is a ready source-only pre-gate filter; `docs/index.html` lets a SelfForge operator browse all 960 runs and the 30 cycles. | The filter beats the majority baseline on two of three held-out generations. |
+| Originality | Savant as the memory of a training loop: it holds every earlier generation's failures at once and proposes the next mutation against all of them. | One model family, one dataset. |
+
+Run it without a key: `python3 scripts/contest_check.py` and open `docs/index.html`. Every live call
+and its cost is in `results/spend.json`.
+
 ## The ablation
 
 Six arms, one variable each (`scripts/pack_generation.py`,
@@ -203,12 +221,14 @@ not optimized ones, and the reference for causal_attn/layernorm is PyTorch's own
 **Interactive studio**: `docs/index.html` — a zero-dependency, GitHub-Pages-ready single
 file (built byte-reproducibly by `scripts/build_studio.py`) to explore all 960 runs, the 30
 cycles with caught/missed badges, family lineage, the head-to-head table, a replay of
-the verbatim Savant traces, and section 07 with the real-GPU hardware-verification table.
+the verbatim Savant traces, and section 06 with the real-GPU hardware-verification table.
 
-**Spend**: 4 live calls, 329,185 tokens total this sprint — $0 at SubQ's list price for
-subq-savant-1.4 ($0.07 even at a $0.20/M-token upper bound), well under the $3 guard
-(`scripts/run_synthesis.py --max-total-tokens` aborts before exceeding it). Usage logged
-verbatim in `results/synthesis_*.json`.
+**Spend**: every live Savant call in this repo is one row of `results/spend.json`
+(`python3 scripts/spend.py`): 21 calls, 750,487 tokens (509,944 input, 272,768 of them cached, plus
+240,543 output) = **$0.15 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
+[release notes](https://docs.subq.ai/using-the-api/release-notes)). Savant was free to use until
+2026-12-13; this repo does not claim its calls were billed or free. `scripts/run_synthesis.py
+--max-total-tokens` aborts before the $3 guard.
 
 ## Reproduce
 
@@ -225,15 +245,16 @@ python3 scripts/score.py                      # both rubrics -> results/scores.j
 python3 scripts/score_synthesis.py            # head-to-head -> results/synthesis.json
 python3 scripts/hardware_verify.py            # GPU compile/correctness/timing receipt (needs CUDA)
 python3 scripts/apply_rules.py                # triage rules vs majority, 4 generations
+python3 scripts/spend.py --write              # every live call priced -> results/spend.json
 python3 scripts/make_charts.py                # docs/chart-*.svg
 python3 scripts/build_studio.py               # docs/index.html (byte-reproducible)
+python3 scripts/contest_check.py              # links, claims vs results/, studio, leaks
 bash demo/demo.sh                             # full end-to-end walkthrough
 ```
 
 `demo/demo.cast` is the recorded terminal session (asciinema v2 JSON).
-`--dry-run` never writes files. Total live spend **across all 8 live
-arms and the taxonomy call**: **226,908 input + 145,241 output = 372,149 tokens. SubQ lists subq-savant-1.4 as free ($0 at list price; ≤$0.03 even at a $0.20/M-token upper bound)** —
-usage logged verbatim in `results/*.json`.
+`--dry-run` never writes files. Token usage of every live call is logged verbatim in
+`results/*.json` and totalled in `results/spend.json`.
 
 ## Provenance
 

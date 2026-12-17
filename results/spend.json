@@ -1,0 +1,107 @@
+{
+ "prices_usd_per_million": {
+  "input": 0.1,
+  "cached_input": 0.01,
+  "output": 0.5
+ },
+ "price_source": "https://docs.subq.ai/using-the-api/release-notes",
+ "files": {
+  "bands.json": {
+   "calls": 1,
+   "input_tokens": 22440,
+   "cached_tokens": 0,
+   "output_tokens": 21361,
+   "usd": 0.012925
+  },
+  "blind.json": {
+   "calls": 1,
+   "input_tokens": 17639,
+   "cached_tokens": 17536,
+   "output_tokens": 29497,
+   "usd": 0.014934
+  },
+  "full.json": {
+   "calls": 1,
+   "input_tokens": 24665,
+   "cached_tokens": 0,
+   "output_tokens": 9382,
+   "usd": 0.007157
+  },
+  "leakfree.json": {
+   "calls": 1,
+   "input_tokens": 27850,
+   "cached_tokens": 0,
+   "output_tokens": 13128,
+   "usd": 0.009349
+  },
+  "mega.json": {
+   "calls": 1,
+   "input_tokens": 99246,
+   "cached_tokens": 0,
+   "output_tokens": 25874,
+   "usd": 0.022862
+  },
+  "rag.json": {
+   "calls": 5,
+   "input_tokens": 1726,
+   "cached_tokens": 0,
+   "output_tokens": 16447,
+   "usd": 0.008396
+  },
+  "small.json": {
+   "calls": 5,
+   "input_tokens": 1411,
+   "cached_tokens": 0,
+   "output_tokens": 21819,
+   "usd": 0.011051
+  },
+  "synthesis_full_detect.json": {
+   "calls": 1,
+   "input_tokens": 122454,
+   "cached_tokens": 122368,
+   "output_tokens": 28879,
+   "usd": 0.015672
+  },
+  "synthesis_full_synth.json": {
+   "calls": 1,
+   "input_tokens": 122447,
+   "cached_tokens": 122368,
+   "output_tokens": 13882,
+   "usd": 0.008173
+  },
+  "synthesis_rag_detect.json": {
+   "calls": 1,
+   "input_tokens": 5265,
+   "cached_tokens": 5248,
+   "output_tokens": 16940,
+   "usd": 0.008524
+  },
+  "synthesis_rag_synth.json": {
+   "calls": 1,
+   "input_tokens": 5258,
+   "cached_tokens": 5248,
+   "output_tokens": 14060,
+   "usd": 0.007083
+  },
+  "taxonomy.json": {
+   "calls": 1,
+   "input_tokens": 27612,
+   "cached_tokens": 0,
+   "output_tokens": 21541,
+   "usd": 0.013532
+  },
+  "timing.json": {
+   "calls": 1,
+   "input_tokens": 31931,
+   "cached_tokens": 0,
+   "output_tokens": 7733,
+   "usd": 0.00706
+  }
+ },
+ "calls": 21,
+ "input_tokens": 509944,
+ "cached_tokens": 272768,
+ "output_tokens": 240543,
+ "total_tokens": 750487,
+ "usd_at_list_price": 0.1467
+}

@@ -122,9 +122,9 @@ TEMPLATE = r"""<!DOCTYPE html>
   h2 { font-size: 28px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 6px; }
   h2 .no { color: var(--accent); font-size: 18px; vertical-align: super; margin-right: 8px; }
   .lede { color: var(--mut); max-width: 760px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px;
-           background: var(--line); border: 1px solid var(--line); margin: 20px 0; }
-  .stat { background: var(--paper); padding: 14px 16px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+           border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin: 20px 0; }
+  .stat { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .stat .n { font-family: Georgia, serif; font-size: 26px; font-weight: 700; }
   .stat .l { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
   table { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -175,6 +175,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   <p class="sub">960 measured kernel runs across four SelfForge generations, packed into one
   ~122K-token lineage context and read by subq-savant-1.4. Explore every run, the 30
   cross-generation dead-end cycles, and the head-to-head against small-context + 5-neighbor RAG.</p>
+  <p class="sub">Built with SubQ Savant for the Contextmaxxing Competition.
+  <a href="https://github.com/joshuaswarren/selfforge-postmortem">Source and README on GitHub</a>.</p>
 </header>
 <nav>
   <a href="#board">Dead-end cycles</a>
@@ -182,7 +184,9 @@ TEMPLATE = r"""<!DOCTYPE html>
   <a href="#lineage">Family lineage</a>
   <a href="#headtohead">Head-to-head</a>
   <a href="#trace">Savant trace</a>
+  <a href="#hw">Hardware</a>
   <a href="#repro">Reproduce</a>
+  <a href="https://github.com/joshuaswarren/selfforge-postmortem">GitHub</a>
 </nav>
 <main>
 <section id="top">
@@ -191,7 +195,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   from <code>data/</code> with no model (<code>scripts/detect_cycles.py</code>). Mutation "validity"
   on the static screen means Python-AST-parseable + free of banned-delegation patterns + novel vs
   all 960 lineage sources. <b>Hardware verification now exists:</b> every synthesized mutation was
-  compiled and run on a real NVIDIA GPU (see section 07) — measured compile-pass, numerical
+  compiled and run on a real NVIDIA GPU (see section 06) — measured compile-pass, numerical
   correctness vs independent references, and CUDA-event timings.</p>
 </section>
 
@@ -250,7 +254,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </section>
 
 <section id="hw">
-  <h2 class="serif"><span class="no">07</span>Hardware verification on a real NVIDIA GPU</h2>
+  <h2 class="serif"><span class="no">06</span>Hardware verification on a real NVIDIA GPU</h2>
   <p class="lede">All 10 synthesized mutations (5 full-lineage + 5 RAG) compiled and executed on real
   hardware. Receipt: <code>results/hardware_verification.json</code> (regenerate with
   <code>scripts/hardware_verify.py</code> on any CUDA host).</p>
@@ -260,14 +264,14 @@ TEMPLATE = r"""<!DOCTYPE html>
 </section>
 
 <section id="repro">
-  <h2 class="serif"><span class="no">08</span>Reproduce</h2>
+  <h2 class="serif"><span class="no">07</span>Reproduce</h2>
   <pre>python3 scripts/detect_cycles.py      # ground-truth cycles -> results/cycles.json
 python3 scripts/pack_synthesis.py       # 960-run lineage pack + 4 arms
 python3 scripts/run_synthesis.py        # live calls (key in ~/.config/subq/env, never committed)
 python3 scripts/score_synthesis.py      # head-to-head -> results/synthesis.json
 python3 scripts/hardware_verify.py      # GPU compile+correctness+timing receipt (needs CUDA)
 python3 scripts/build_studio.py         # this page, byte-reproducible</pre>
-  <p class="small">Spend this sprint: <span id="spend"></span></p>
+  <p class="small">Live Savant spend: <span id="spend"></span></p>
 </section>
 </main>
 <footer class="serif">selfforge-postmortem &middot; every number on this page is computed from
@@ -293,11 +297,12 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
     [rO.f1.toFixed(3), 'RAG F1'],
     [fs.valid + '/' + fs.proposed, 'full mutations valid'],
     [rs.valid + '/' + rs.proposed, 'rag mutations valid'],
-    [syn.spend.total_tokens_this_sprint.toLocaleString(), 'tokens this sprint'],
+    [syn.spend.total_tokens.toLocaleString(), 'tokens in live calls'],
   ].map(([n, l]) => `<div class="stat"><div class="n serif">${n}</div><div class="l">${l}</div></div>`).join('');
-  $('#spend').textContent = syn.spend.total_tokens_this_sprint.toLocaleString() + ' tokens = $' +
-    syn.spend.usd_at_list_price_0 + ' at list price ($' + syn.spend.usd_at_0_20_per_M_upper_bound +
-    ' even at a $0.20/M upper bound; guard ' + syn.spend.guard_tokens.toLocaleString() + ')';
+  $('#spend').textContent = syn.spend.live_calls + ' calls, ' + syn.spend.total_tokens.toLocaleString() +
+    ' tokens (' + syn.spend.input_tokens.toLocaleString() + ' in, ' + syn.spend.cached_tokens.toLocaleString() +
+    ' of them cached; ' + syn.spend.output_tokens.toLocaleString() + ' out) = $' + syn.spend.usd_at_list_price +
+    ' at list price ($0.10 / $0.01 cached / $0.50 per 1M tokens)';
 
   // ---- cycle board
   const fullCaught = new Set(fd.matches.filter(m => m.truth).map(m => m.truth));
