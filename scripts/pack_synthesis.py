@@ -118,12 +118,21 @@ def render_run(r):
             f"COMPILER/RUNTIME OUTPUT: {out}\n")
 
 
-def build_lineage_pack(data):
+def build_lineage_pack(data, keep=None):
+    """The whole lineage, or with `keep` (a set of run keys) only a window of it. A window is laid out
+    the same way; empty families, tasks and generations are left out and the heading says how many of
+    the 960 runs it holds."""
     by_fam = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(list)))
     for g in GENS:
         for r in data[g]:
-            by_fam[r["family"]][r["task_id"]][g].append(r)
-    parts = ["SELFFORGE KERNEL-EVOLUTION LINEAGE - 4 GENERATIONS x 240 RUNS = 960 MEASURED RUNS.\n"
+            if keep is None or r["_key"] in keep:
+                by_fam[r["family"]][r["task_id"]][g].append(r)
+    if keep is None:
+        heading = "SELFFORGE KERNEL-EVOLUTION LINEAGE - 4 GENERATIONS x 240 RUNS = 960 MEASURED RUNS.\n"
+    else:
+        heading = (f"SELFFORGE KERNEL-EVOLUTION LINEAGE WINDOW - {len(keep)} OF THE 960 MEASURED RUNS "
+                   "(4 GENERATIONS x 240 RUNS). The other runs are not shown.\n")
+    parts = [heading +
              "Organized by op family -> task -> generation. MEASURED OUTCOME is the real\n"
              "hardware gate result (pass/fail + timing receipt); COMPILER/RUNTIME OUTPUT is\n"
              "the real diagnostic text. Nothing below is synthetic.\n"]
@@ -132,6 +141,8 @@ def build_lineage_pack(data):
         for tid in sorted(by_fam[fam]):
             parts.append(f"\n--- TASK {tid} ({fam}) ---\n")
             for g in GENS:
+                if keep is not None and not by_fam[fam][tid][g]:
+                    continue
                 parts.append(f"  [{g}]\n")
                 for r in sorted(by_fam[fam][tid][g], key=lambda r: r["_key"]):
                     parts.append("  " + render_run(r).replace("\n", "\n  "))

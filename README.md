@@ -23,6 +23,9 @@ that repeat across generations.
 | Usefulness | `results/triage_rules.json` is a ready source-only pre-gate filter; `docs/index.html` lets a SelfForge operator browse all 960 runs and the 30 cycles. | The filter beats the majority baseline on two of three held-out generations. |
 | Originality | Savant as the memory of a training loop: it holds every earlier generation's failures at once and proposes the next mutation against all of them. | One model family, one dataset. |
 
+Media: [`docs/media/demo.mp4`](docs/media/demo.mp4) is a 36 s screen capture of the studio page, with four
+screenshots beside it.
+
 Run it without a key: `python3 scripts/contest_check.py` and open `docs/index.html`. Every live call
 and its cost is in `results/spend.json`.
 
@@ -189,6 +192,13 @@ Full-lineage caught 29/30 cycles with zero false positives (sole miss: the recur
 shape-mismatch class). RAG caught 5/30 — and its one error was calling flapping task
 `opt-037` a dead lineage — exactly the cross-generation blindness a 5-neighbor window has.
 
+Disclosure: the RAG arm was sent the full arm's question, which calls its context "the COMPLETE
+measured lineage of four consecutive SelfForge generations". The RAG context is one generation of
+five tasks plus 25 labeled neighbors, so that sentence is wrong for it. The prompts are in
+`packed/prompts_synthesis.json`. `scripts/pack_ladder.py` builds the fairer comparison: the same
+question, worded as a partial window, over 12.5%, 25% and 50% of the 960 runs, chosen at random or
+by BM25 rank. It has not been run yet.
+
 **Mutation synthesis** (5 target families each): full-lineage proposed 5/5 mutations that
 are Python-AST-valid, free of the banned-delegation patterns (`results/triage_rules.json`),
 and novel vs all 960 lineage sources; RAG also went 5/5 on the same static screen. The
@@ -241,8 +251,11 @@ python3 scripts/detect_cycles.py              # ground-truth cycles -> results/c
 python3 scripts/pack_synthesis.py             # lineage pack + synthesis arms
 python3 scripts/run_savant.py --arm=leakfree  # needs SUBQ key in ~/.config/subq/env
 python3 scripts/run_synthesis.py              # live synthesis arms (same key handling)
+python3 scripts/pack_ladder.py                # context-size ladder windows -> packed/prompts_ladder.json
+python3 scripts/run_ladder.py --dry-run       # sizes and worst-case cost; --confirm-spend makes the live calls
 python3 scripts/score.py                      # both rubrics -> results/scores.json
 python3 scripts/score_synthesis.py            # head-to-head -> results/synthesis.json
+python3 scripts/score_ladder.py               # ladder -> results/ladder.json (needs ladder calls)
 python3 scripts/hardware_verify.py            # GPU compile/correctness/timing receipt (needs CUDA)
 python3 scripts/apply_rules.py                # triage rules vs majority, 4 generations
 python3 scripts/spend.py --write              # every live call priced -> results/spend.json

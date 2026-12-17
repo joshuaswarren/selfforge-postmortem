@@ -4,8 +4,9 @@
 Reads SUBQ_API_KEY ONLY from ~/.config/subq/env (KEY=VALUE lines, chmod
 600; refuses group/world-readable). Never prints or writes the key.
 Logs usage verbatim per call. Hard spend guard: --max-total-tokens
-(default 15,000,000 ~= $3.00 at a $0.20/M-token upper bound; SubQ lists
-subq-savant-1.4 at $0) aborts before any call that would exceed it.
+(default 15,000,000 tokens, about $3.00 at a $0.20/M-token upper bound; list price
+is $0.10 / $0.01 cached / $0.50 per 1M, see scripts/spend.py) aborts before any call
+that would exceed it.
 
 Usage:
   python3 scripts/run_synthesis.py --dry-run
