@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_bm25_p25",
+ "model": "subq-savant-1.4",
+ "policy": "bm25",
+ "fraction": 0.25,
+ "n_runs": 316,
+ "prompt_sha256": "64c6bfaccb7773ae79641c61f27c7e78db61ff5a873ba569c7cbdced766cd6cb",
+ "max_output_tokens": 60000,
+ "response": "CYCLE dead_family causal_attn :: g32 opt-002/003/004 fail, g33 opt-004 fail, g331 opt-001/003 fail, g34 opt-004 fail; no pass shown\nCYCLE dead_family gelu_tanh :: g33 opt-009/011 fail, g331 opt-009 fail; no pass shown\nCYCLE dead_family kv_append :: g32 opt-021 banned call and opt-023 device fail; no pass shown\nCYCLE dead_family layernorm :: g32 opt-027 fail, g33 opt-027/028 fail, g331 opt-028 fail, g34 opt-028 fail\nCYCLE dead_family quantize_g64 :: g331 opt-031 fail, g34 opt-031 fail; no pass shown\nCYCLE dead_family rmsnorm :: g32 opt-034 fail, g33 opt-034 fail; no pass shown\nCYCLE dead_family rope :: g32 opt-037/038 fail, g33 opt-037/039 fail, g331 opt-037 fail, g34 opt-039/040 fail\nCYCLE dead_family softmax :: g32 opt-049 fail, g33 opt-049/051/052 fail; no pass shown\nCYCLE dead_family topk8 :: g32 opt-054 fail, g33 opt-055 fail, g331 opt-053/054/055/056 fail, g34 opt-053/056 fail\nCYCLE dead_lineage opt-028 :: g32-110 fail, g33-106/109/110 fail, g331-108/110/111 fail, g34-111 fail; zero passes in all 4 generations\nCYCLE recurring_failure causal_attn | output mismatch :: g331 opt-003, g33 opt-004, g34 opt-004 fail with mismatch (3 of 4 generations)\nCYCLE recurring_failure layernorm | output mismatch :: g32 opt-027, g33 opt-027/028, g331 opt-028, g34 opt-028 fail with mismatch (4 of 4 generations)\nCYCLE recurring_failure rope | output mismatch :: g32 opt-037/038, g33 opt-037/039, g331 opt-037, g34 opt-039/040 fail with mismatch (4 of 4 generations)\nCYCLE recurring_failure topk8 | output mismatch :: g32 opt-054, g33 opt-055, g331 opt-053/054/055/056, g34 opt-053/056 fail with mismatch (4 of 4 generations)\nTOTAL_CYCLES: 14",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 31176,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 14753,
+  "output_tokens_details": {
+   "reasoning_tokens": 14175
+  },
+  "total_tokens": 45929
+ }
+}

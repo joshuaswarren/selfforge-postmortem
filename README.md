@@ -18,7 +18,7 @@ that repeat across generations.
 
 | criterion | evidence in this repo | stated limit |
 |---|---|---|
-| Use of long context | Full lineage: 29 of 30 cross-generation cycles found, 0 false positives (F1 0.983). Same question over a 5-neighbor retrieval window of 5,265 tokens: 5 found (F1 0.278). Cycles that span generations are invisible to a window that holds one task's neighbors. | The pack is 122K tokens, about 3% of Savant's window. The baseline is a retrieval window, not another long-context model. |
+| Use of long context | Full lineage: 29 of 30 cross-generation cycles found, 0 false positives (F1 0.983). Same question over a 5-neighbor retrieval window of 5,265 tokens: 5 found (F1 0.278). The ladder below fills the gap between: F1 0.31 at 12.5% of the lineage, 0.41 at 25%, 0.83 at 50%. | The pack is 122K tokens, about 3% of Savant's window. The baselines are windows of the same model, not another model. |
 | Technical execution | Ground truth comes from `scripts/detect_cycles.py` with no model. CI rebuilds every chart, table and the studio page byte for byte and fails on drift. `scripts/contest_check.py` fails on a dead link, a claim that no longer matches `results/`, a gap in the studio, or a leaked key or path. All 10 synthesized kernels were compiled and run on a real GPU. | Hardware speedups are mixed per family; they are correctness-grade kernels. |
 | Usefulness | `results/triage_rules.json` is a ready source-only pre-gate filter; `docs/index.html` lets a SelfForge operator browse all 960 runs and the 30 cycles. | The filter beats the majority baseline on two of three held-out generations. |
 | Originality | Savant as the memory of a training loop: it holds every earlier generation's failures at once and proposes the next mutation against all of them. | One model family, one dataset. |
@@ -197,7 +197,34 @@ measured lineage of four consecutive SelfForge generations". The RAG context is 
 five tasks plus 25 labeled neighbors, so that sentence is wrong for it. The prompts are in
 `packed/prompts_synthesis.json`. `scripts/pack_ladder.py` builds the fairer comparison: the same
 question, worded as a partial window, over 12.5%, 25% and 50% of the 960 runs, chosen at random or
-by BM25 rank. It has not been run yet.
+by BM25 rank. Results are in the next section.
+
+## Context-size ladder: where retrieval stops being enough
+
+Six more live calls (`scripts/pack_ladder.py`, `scripts/run_ladder.py`, `scripts/score_ladder.py`;
+`results/ladder.json`), each the same cycle question over a window of the lineage, scored against the
+same 30 model-free cycles. A window holds the share of the 960 runs shown; "random" is a seeded random
+sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
+
+| window | input tokens | cycles reported | precision | recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| 5-neighbor retrieval (the head-to-head arm) | 5,265 | 6 | 0.833 | 0.167 | 0.278 |
+| random 12.5% | 16,810 | 9 | 0.667 | 0.200 | 0.308 |
+| bm25 12.5% | 16,091 | 9 | 0.222 | 0.067 | 0.103 |
+| random 25% | 32,238 | 14 | 0.643 | 0.300 | 0.409 |
+| bm25 25% | 31,176 | 14 | 0.214 | 0.100 | 0.136 |
+| random 50% | 62,199 | 28 | 0.857 | 0.800 | 0.828 |
+| bm25 50% | 61,929 | 9 | 1.000 | 0.300 | 0.462 |
+| full lineage (100%) | 122,454 | 29 | 1.000 | 0.967 | 0.983 |
+
+Reading it: recall climbs with the share of the lineage in the window, and the full lineage is best.
+A window of similar runs is not a substitute for the whole lineage: a cycle is a pattern across
+generations, so the runs most similar to the question are not the runs that complete a pattern, and the
+BM25 windows score below the random ones at every size. Limits: one call per arm, one model, one seed,
+and the BM25 query is mine (`packed/prompts_ladder.json`), so read the shape of the curve, not the third
+decimal. The full lineage is 122K tokens in and 151K with the model's reasoning, about 4% of Savant's 4M
+window, so this entry shows that the context must be large against a retrieval window, not that it
+needs the whole 4M.
 
 **Mutation synthesis** (5 target families each): full-lineage proposed 5/5 mutations that
 are Python-AST-valid, free of the banned-delegation patterns (`results/triage_rules.json`),
@@ -234,10 +261,12 @@ cycles with caught/missed badges, family lineage, the head-to-head table, a repl
 the verbatim Savant traces, and section 06 with the real-GPU hardware-verification table.
 
 **Spend**: every live Savant call in this repo is one row of `results/spend.json`
-(`python3 scripts/spend.py`): 21 calls, 750,487 tokens (509,944 input, 272,768 of them cached, plus
-240,543 output) = **$0.15 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
-[release notes](https://docs.subq.ai/using-the-api/release-notes)). Savant was free to use until
-2026-12-13; this repo does not claim its calls were billed or free. `scripts/run_synthesis.py
+(`python3 scripts/spend.py`): 27 calls, 1,110,666 tokens (730,387 input, 334,592 of them cached, plus
+380,279 output) = **$0.23 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
+[release notes](https://docs.subq.ai/using-the-api/release-notes)). One ladder call's response was
+lost when its job hit a time limit and was run again; the lost call is not in the ledger and cost at
+most about $0.04. Savant was free to use until 2026-12-13; this repo does not claim its calls were
+billed or free. `scripts/run_synthesis.py
 --max-total-tokens` aborts before the $3 guard.
 
 ## Reproduce

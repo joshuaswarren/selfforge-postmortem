@@ -105,6 +105,12 @@ def check_claims() -> None:
     for what, text in wanted.items():
         if text not in readme:
             fail("claims", f"README does not state {what} = {text}")
+    ladder_path = ROOT / "results/ladder.json"
+    if ladder_path.exists():
+        for row in json.loads(ladder_path.read_text())["rows"]:
+            for what, text in (("input tokens", f"{row['input_tokens']:,}"), ("F1", f"{row['f1']:.3f}")):
+                if text not in readme:
+                    fail("claims", f"README does not state ladder {row['arm']} {what} = {text}")
     on_disk = json.loads((ROOT / "results/spend.json").read_text())
     if on_disk != json.loads(json.dumps(ledger)):
         fail("claims", "results/spend.json is stale; run python3 scripts/spend.py --write")

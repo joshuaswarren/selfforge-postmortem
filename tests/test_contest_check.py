@@ -1,4 +1,5 @@
 """contest_check.py must pass on the shipped tree and fail on each defect it exists to catch."""
+import json
 import pathlib
 import shutil
 import subprocess
@@ -69,8 +70,13 @@ class ContestCheck(unittest.TestCase):
         self.edit("README.md", "0.983", "0.999")
         self.assert_fails("README does not state full-lineage F1")
 
+    def test_a_drifted_ladder_number_fails(self):
+        self.edit("README.md", "| 0.462 |", "| 0.999 |")
+        self.assert_fails("README does not state ladder ladder_bm25_p50 F1 = 0.462")
+
     def test_a_stale_spend_file_fails(self):
-        self.edit("results/spend.json", '"calls": 21', '"calls": 20')
+        calls = json.loads((self.work / "results/spend.json").read_text())["calls"]
+        self.edit("results/spend.json", f'"calls": {calls},', f'"calls": {calls - 1},')
         self.assert_fails("results/spend.json is stale")
 
     def test_the_old_free_spend_claim_fails(self):
@@ -78,8 +84,7 @@ class ContestCheck(unittest.TestCase):
         self.assert_fails("still says")
 
     def test_a_readme_that_says_the_ladder_is_unrun_fails_once_ladder_results_exist(self):
-        (self.work / "results/ladder.json").write_text("{}")
-        subprocess.run(["git", "add", "-A"], cwd=self.work, check=True)
+        self.edit("README.md", "## Context-size ladder", "It has not been run yet.\n\n## Context-size ladder")
         self.assert_fails("README says the ladder has not been run")
 
     def test_each_kind_of_leak_fails(self):
