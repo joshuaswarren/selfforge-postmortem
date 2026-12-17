@@ -77,6 +77,11 @@ class ContestCheck(unittest.TestCase):
         self.edit("README.md", "## Reproduce", "Spend was $0 at list price.\n\n## Reproduce")
         self.assert_fails("still says")
 
+    def test_a_readme_that_says_the_ladder_is_unrun_fails_once_ladder_results_exist(self):
+        (self.work / "results/ladder.json").write_text("{}")
+        subprocess.run(["git", "add", "-A"], cwd=self.work, check=True)
+        self.assert_fails("README says the ladder has not been run")
+
     def test_each_kind_of_leak_fails(self):
         for secret, kind in (
             ("sk-abcdefghijklmnopqrstuvwx", "API key"),

@@ -108,6 +108,8 @@ def check_claims() -> None:
     on_disk = json.loads((ROOT / "results/spend.json").read_text())
     if on_disk != json.loads(json.dumps(ledger)):
         fail("claims", "results/spend.json is stale; run python3 scripts/spend.py --write")
+    if (ROOT / "results/ladder.json").exists() and "It has not been run yet." in readme:
+        fail("claims", "README says the ladder has not been run, but results/ladder.json exists")
     for stale in ("$0 at SubQ's list price", "$0 at list price", "tokens this sprint"):
         for path in (ROOT / "README.md", ROOT / "docs/index.html"):
             if stale in path.read_text():

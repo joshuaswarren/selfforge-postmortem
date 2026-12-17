@@ -32,13 +32,15 @@ jobs:
           python3 scripts/make_charts.py
           python3 scripts/detect_cycles.py
           python3 scripts/pack_synthesis.py
+          python3 scripts/pack_ladder.py
           python3 scripts/score_synthesis.py
           python3 scripts/build_studio.py
           python3 scripts/spend.py --write
-          git diff --exit-code docs/ results/cycles.json results/synthesis.json results/spend.json packed/prompt_lineage.md packed/prompts_synthesis.json || (echo "artifacts drift" && exit 1)
+          git diff --exit-code docs/ results/cycles.json results/synthesis.json results/spend.json packed/prompt_lineage.md packed/prompts_synthesis.json packed/prompts_ladder.json || (echo "artifacts drift" && exit 1)
       - name: links, claims, studio and leaks
         run: |
           python3 scripts/contest_check.py
           python3 tests/test_contest_check.py
+          python3 tests/test_ladder.py
       - name: demo runs end-to-end
         run: bash demo/demo.sh
