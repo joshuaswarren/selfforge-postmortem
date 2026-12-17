@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_random_p25",
+ "model": "subq-savant-1.4",
+ "policy": "random",
+ "fraction": 0.25,
+ "n_runs": 243,
+ "prompt_sha256": "5aff365d49660c18d984eb62a63704d9a73df30fe75972c1c3dc17c95dcb30ca",
+ "max_output_tokens": 60000,
+ "response": "CYCLE oscillating_family dequantize_g64 :: g32 4P/4F tie, g33 4P/0F pass, g331 0P/4F fail, g34 5P/1F pass -> F/P/F/P (>=2 flips)\nCYCLE oscillating_family topk8 :: g32 2P/2F tie, g33 4P/1F pass, g331 1P/2F fail, g34 4P/0F pass -> F/P/F/P (>=2 flips)\nCYCLE dead_family causal_attn :: g32 0P/4F, g33 1P/4F, g331 0P/2F, g34 0P/3F -> never majority-passing\nCYCLE dead_family quantize_g64 :: g32 0P/3F, g33 0P/4F, g331 0P/4F, g34 1P/3F -> never majority-passing\nCYCLE dead_family rope :: g32 0P/2F, g33 1P/4F, g331 0P/2F, g34 0P (4F, 1 none) -> never majority-passing\nCYCLE dead_lineage opt-039 :: g32-154 fail, g33-153 fail, g331-168 fail, g34-152 fail (0 passes across all 4)\nCYCLE flapping_task opt-001 :: g32-4 fail, g33-3 pass, g34-3 fail -> F/P/F (2 flips; g331 not shown)\nCYCLE flapping_task opt-005 :: g32-9 pass, g331-15 fail, g34-16 pass -> P/F/P (2 flips; g33 not shown)\nCYCLE flapping_task opt-006 :: g32-21 pass, g33-20 pass, g331-19 fail, g34-20 pass -> P/P/F/P (2 flips)\nCYCLE flapping_task opt-008 :: g32-28 fail, g33-30 pass, g331-27 fail, g34-26 pass -> F/P/F/P (3 flips)\nCYCLE flapping_task opt-045 :: g32-177 fail, g33-178 pass, g34-169 fail -> F/P/F (2 flips; g331 not shown)\nCYCLE flapping_task opt-053 :: g32-209 pass, g33-206 fail, g331-208 fail, g34-211 pass -> P/F/F/P (2 flips)\nCYCLE recurring_failure rope | shape mismatch :: g32-154/g32-160, g33-144/g33-153/g33-156, g34-146/g34-157/g34-165 (3 generations)\nCYCLE recurring_failure rope | output mismatch :: g33-145, g331-152, g34-152 (3 generations)\nTOTAL_CYCLES: 14",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 32238,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 21853,
+  "output_tokens_details": {
+   "reasoning_tokens": 21189
+  },
+  "total_tokens": 54091
+ }
+}

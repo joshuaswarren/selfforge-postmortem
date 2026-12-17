@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_bm25_p125",
+ "model": "subq-savant-1.4",
+ "policy": "bm25",
+ "fraction": 0.125,
+ "n_runs": 146,
+ "prompt_sha256": "d51fc00ac5024482ec558d135df4bddecc0c870d2bc81c658851390e9bb510fb",
+ "max_output_tokens": 60000,
+ "response": "CYCLE dead_family causal_attn :: all visible runs fail in g32, g33, g331, g34 (no pass)\nCYCLE dead_family layernorm :: all visible runs fail in g32, g33, g331, g34 (no pass)\nCYCLE dead_family rope :: all visible runs fail in g32, g33, g331, g34 (no pass)\nCYCLE dead_family topk8 :: all visible runs fail in g32, g33, g331, g34 (no pass)\nCYCLE dead_lineage opt-028 :: zero passes in g32, g33, g331, g34\nCYCLE flapping_task opt-044 :: pass g32, fail g33, pass g331, pass g34 (2 flips)\nCYCLE recurring_failure layernorm | extremes: output mismatch :: fails in g32, g33, g331, g34\nCYCLE recurring_failure rope | uniform: output mismatch :: fails in g32, g33, g331, g34\nCYCLE recurring_failure topk8 | uniform: output mismatch :: fails in g32, g33, g331, g34\nTOTAL_CYCLES: 9",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 16091,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 16276,
+  "output_tokens_details": {
+   "reasoning_tokens": 16006
+  },
+  "total_tokens": 32367
+ }
+}

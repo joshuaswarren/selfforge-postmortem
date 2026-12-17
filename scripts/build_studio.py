@@ -65,10 +65,13 @@ def main() -> None:
 
     hw_path = RESULTS / "hardware_verification.json"
     hw = json.loads(hw_path.read_text()) if hw_path.exists() else None
+    ladder_path = RESULTS / "ladder.json"
+    ladder = json.loads(ladder_path.read_text()) if ladder_path.exists() else None
 
     blob = {
         "runs": runs,
         "hw": hw,
+        "ladder": ladder,
         "cycles": cycles["cycles"],
         "famPass": cycles["family_passes_per_gen"],
         "lineage": cycles["task_lineage"],
@@ -183,6 +186,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <a href="#explorer">Run explorer</a>
   <a href="#lineage">Family lineage</a>
   <a href="#headtohead">Head-to-head</a>
+  <a href="#ladder">Context ladder</a>
   <a href="#trace">Savant trace</a>
   <a href="#hw">Hardware</a>
   <a href="#repro">Reproduce</a>
@@ -195,7 +199,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   from <code>data/</code> with no model (<code>scripts/detect_cycles.py</code>). Mutation "validity"
   on the static screen means Python-AST-parseable + free of banned-delegation patterns + novel vs
   all 960 lineage sources. <b>Hardware verification now exists:</b> every synthesized mutation was
-  compiled and run on a real NVIDIA GPU (see section 06) — measured compile-pass, numerical
+  compiled and run on a real NVIDIA GPU (see section 07) — measured compile-pass, numerical
   correctness vs independent references, and CUDA-event timings.</p>
 </section>
 
@@ -245,8 +249,18 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div id="mutBody"></div>
 </section>
 
+<section id="ladder">
+  <h2 class="serif"><span class="no">05</span>Context-size ladder</h2>
+  <p class="lede">The same cycle question, asked over a window that holds 12.5%, 25% or 50% of the
+  960 runs, chosen at random or by BM25 rank for the question, against the full lineage and the
+  5-neighbor retrieval window. F1 is over the 30 ground-truth cycles.</p>
+  <div id="ladderBars"></div>
+  <div id="ladderTable"></div>
+  <p class="small" id="ladderNote"></p>
+</section>
+
 <section id="trace">
-  <h2 class="serif"><span class="no">05</span>Live Savant synthesis trace</h2>
+  <h2 class="serif"><span class="no">06</span>Live Savant synthesis trace</h2>
   <p class="lede">Verbatim model responses (usage logged in <code>results/synthesis_*.json</code>;
   prompt sha256 recorded per arm). Replay what the model actually said.</p>
   <div class="tabs" id="traceTabs"></div>
@@ -254,7 +268,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </section>
 
 <section id="hw">
-  <h2 class="serif"><span class="no">06</span>Hardware verification on a real NVIDIA GPU</h2>
+  <h2 class="serif"><span class="no">07</span>Hardware verification on a real NVIDIA GPU</h2>
   <p class="lede">All 10 synthesized mutations (5 full-lineage + 5 RAG) compiled and executed on real
   hardware. Receipt: <code>results/hardware_verification.json</code> (regenerate with
   <code>scripts/hardware_verify.py</code> on any CUDA host).</p>
@@ -264,7 +278,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </section>
 
 <section id="repro">
-  <h2 class="serif"><span class="no">07</span>Reproduce</h2>
+  <h2 class="serif"><span class="no">08</span>Reproduce</h2>
   <pre>python3 scripts/detect_cycles.py      # ground-truth cycles -> results/cycles.json
 python3 scripts/pack_synthesis.py       # 960-run lineage pack + 4 arms
 python3 scripts/run_synthesis.py        # live calls (key in ~/.config/subq/env, never committed)
@@ -374,6 +388,22 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
   </tbody></table>
   <p class="small">The one miss for full-lineage: the recurring gemm shape-mismatch class (fn=1).
   RAG's 1 false positive: it called rope task opt-037 a dead lineage; it actually flaps (passes in g33/g331).</p>`;
+
+  // ---- context-size ladder
+  (function () {
+    const L = DATA.ladder;
+    if (!L) { $('#ladderBars').textContent = 'The ladder has not been run.'; return; }
+    const label = (r) => ({full: 'full lineage', rag5: '5-neighbor retrieval'}[r.policy] ||
+      r.policy + ' ' + (r.fraction * 100) + '%');
+    const colour = {random: '#9a3b26', bm25: '#b07d2b', full: '#2e6b46', rag5: '#6b655c'};
+    $('#ladderBars').innerHTML = L.rows.map(r => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">
+      <div style="width:210px;font-size:14px">${esc(label(r))}</div>
+      <div style="flex:1;background:var(--chip);height:20px"><div style="width:${(r.f1 * 100).toFixed(1)}%;height:20px;background:${colour[r.policy]}"></div></div>
+      <div style="width:150px;font-size:13px;color:var(--mut)">F1 ${r.f1.toFixed(3)} &middot; ${(r.input_tokens / 1000).toFixed(1)}K tokens</div></div>`).join('');
+    $('#ladderTable').innerHTML = `<table><thead><tr><th>arm</th><th>input tokens</th><th>cycles reported</th><th>precision</th><th>recall</th><th>F1</th></tr></thead><tbody>` +
+      L.rows.map(r => `<tr><td>${esc(label(r))}</td><td class="num">${r.input_tokens.toLocaleString()}</td><td class="num">${r.reported}</td><td class="num">${r.precision.toFixed(3)}</td><td class="num">${r.recall.toFixed(3)}</td><td class="num">${r.f1.toFixed(3)}</td></tr>`).join('') + '</tbody></table>';
+    $('#ladderNote').textContent = 'One call per arm, one model, one seed: read the shape of the curve, not the third decimal. The bm25 windows are chosen by similarity to the question; the query words are in packed/prompts_ladder.json.';
+  })();
 
   // ---- mutations
   const mutTabs = $('#mutTabs'), mutBody = $('#mutBody');

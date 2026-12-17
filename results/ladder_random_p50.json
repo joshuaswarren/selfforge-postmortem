@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_random_p50",
+ "model": "subq-savant-1.4",
+ "policy": "random",
+ "fraction": 0.5,
+ "n_runs": 488,
+ "prompt_sha256": "7e5f1663a70bada601b6a52cca738a409a13ad09b1d6f79b0f67745c9516bcfc",
+ "max_output_tokens": 60000,
+ "response": "CYCLE oscillating_family dequantize_g64 :: majority-pass N at g32 (5/11 passes) -> Y at g33 (6/6) -> N at g331 (1/8) -> Y at g34 (10/11), 3 flips\nCYCLE dead_family causal_attn :: no majority-pass generation: g32 0/7, g33 2/7 (g33-3, g33-8), g331 0/8, g34 0/7\nCYCLE dead_family quantize_g64 :: no majority-pass generation: g32 1/6, g33 0/10, g331 1/6, g34 1/4 (only g32-116, g331-115, g34-120 pass)\nCYCLE dead_family rope :: no majority-pass generation: g32 0/6, g33 3/9, g331 2/6, g34 0 shown; only passes g33-146, g33-150, g33-152, g331-147, g331-159\nCYCLE dead_lineage opt-003 :: g32-8/g32-12 fail, g33-7/g33-10 fail, g331-7 fail, g34-9/g34-10 fail; zero passes\nCYCLE dead_lineage opt-004 :: g32-13/g32-16 fail, g33-16 fail, g331-16/g331-35 fail, g34-13/g34-19 fail; zero passes\nCYCLE flapping_task opt-001 :: g32 fail (g32-4/g32-6), g33 pass (g33-3), g331 fail (g331-1/g331-4/g331-6), g34 fail (g34-3) => N,Y,N,N (2 flips)\nCYCLE flapping_task opt-002 :: g32 fail (g32-2), g33 pass (g33-8), g331 fail (g331-3/g331-5), g34 fail (g34-1/g34-6) => N,Y,N,N (2 flips)\nCYCLE flapping_task opt-005 :: g32 pass (g32-9), g33 not shown, g331 fail (g331-15), g34 pass (g34-16/g34-17) => Y,?,N,Y (2 flips regardless of g33)\nCYCLE flapping_task opt-006 :: g32 pass (g32-21), g33 pass (g33-20/g33-22), g331 fail (g331-19/g331-22), g34 pass (g34-18/g34-20) => Y,Y,N,Y (2 flips)\nCYCLE flapping_task opt-008 :: g32 fail (g32-28/g32-29/g32-30), g33 pass (g33-30), g331 fail (g331-26/g331-27/g331-30), g34 pass (g34-26/g34-29) => N,Y,N,Y (3 flips)\nCYCLE flapping_task opt-012 :: g32 pass (g32-46), g33 fail (g33-45/g33-47/g33-50), g331 pass (g331-44/g331-45/g331-46), g34 pass (g34-48) => Y,N,Y,Y (2 flips)\nCYCLE flapping_task opt-013 :: g32 pass (g32-51), g33 fail (g33-46), g331 pass (g331-49/g331-51), g34 pass (g34-46/g34-49/g34-51) => Y,N,Y,Y (2 flips)\nCYCLE flapping_task opt-038 :: g32 fail (g32-152/g32-153), g33 pass (g33-150), g331 fail (g331-146), g34 fail (g34-146/g34-149/g34-150/g34-151) => N,Y,N,N (2 flips)\nCYCLE flapping_task opt-039 :: g32 fail (g32-154/g32-155), g33 pass (g33-152), g331 fail (g331-155/g331-168), g34 fail (g34-152/g34-154) => N,Y,N,N (2 flips)\nCYCLE flapping_task opt-040 :: g32 fail (g32-160), g33 fail (g33-156), g331 pass (g331-159), g34 fail (g34-157/g34-165) => N,N,Y,N (2 flips)\nCYCLE flapping_task opt-056 :: g32 fail (g32-224/g32-225/g32-227), g33 pass (g33-220), g331 pass (g331-220), g34 fail (g34-219) => N,Y,Y,N (2 flips)\nCYCLE recurring_failure causal_attn | masked_fill misuse :: g32-4/g32-6/g32-2, g331-1/g331-4, g34-3/g34-6/g34-10 all hit masked_fill argument-order/dtype errors (3 generations)\nCYCLE recurring_failure causal_attn | triu misuse :: g32-8, g33-0/g33-7/g33-16, g331-5/g331-16, g34-1/g34-13 (4 generations)\nCYCLE recurring_failure causal_attn | shape/broadcast mismatch :: g32-16, g33-6/g33-10, g331-1/g331-6/g331-35, g34-9 (4 generations)\nCYCLE recurring_failure layernorm | output mismatch :: g32-106, g33-106, g331-110/g331-111, g34-111 (4 generations)\nCYCLE recurring_failure quantize_g64 | banned fused-op F.pad :: g32-123, g33-118, g34-127 (3 generations)\nCYCLE recurring_failure rope | shape/broadcast mismatch :: g32-152/g32-154/g32-155/g32-160, g33-144/g33-153/g33-156/g33-163, g331-155, g34-146/g34-149/g34-151/g34-154/g34-157/g34-165 (4 generations)\nCYCLE recurring_failure rope | output mismatch :: g32-153, g33-145/g33-155, g331-152, g34-152 (4 generations)\nCYCLE recurring_failure rope | banned torch.stack :: g32-142, g331-146, g34-150 (3 generations)\nCYCLE recurring_failure scale_add | speed below 1.5x :: g32-169/g32-171, g33-173, g34-170 (3 generations)\nCYCLE recurring_failure silu_mul | speed below 1.5x :: g32-177/g32-180/g32-182/g32-185/g32-186/g32-189, g33-189/g33-190/g33-191, g331-191 (3 generations)\nCYCLE recurring_failure topk8 | output mismatch :: g32-213, g331-208/g331-214, g34-219 (3 generations)\nTOTAL_CYCLES: 28",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 62199,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 29169,
+  "output_tokens_details": {
+   "reasoning_tokens": 27543
+  },
+  "total_tokens": 91368
+ }
+}

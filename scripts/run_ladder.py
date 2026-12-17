@@ -6,8 +6,8 @@
     python3 scripts/run_ladder.py --confirm-spend --arm=ladder_bm25_p25
 
 A live call needs --confirm-spend: the flag is the explicit decision to spend. The key is read
-from ~/.config/subq/env (see run_synthesis.py). Output: results/ladder_<arm>.json with the
-verbatim response and usage, in the same shape as results/synthesis_<arm>.json.
+from ~/.config/subq/env (see run_synthesis.py). Output: results/<arm>.json (arm names start with
+"ladder_") with the verbatim response and usage, in the same shape as results/synthesis_<arm>.json.
 """
 import hashlib
 import json
@@ -60,7 +60,7 @@ def main() -> None:
                  "n_runs": arm["n_runs"], "prompt_sha256": hashlib.sha256(user.encode()).hexdigest(),
                  "max_output_tokens": arm["max_output_tokens"], "response": text, "response_kind": kind,
                  "usage": resp.get("usage")}
-        (rs.OUT / f"ladder_{name}.json").write_text(json.dumps(entry, indent=1))
+        (rs.OUT / f"{name}.json").write_text(json.dumps(entry, indent=1))
         print(f"{name}: usage={json.dumps(entry['usage'])}")
 
 
