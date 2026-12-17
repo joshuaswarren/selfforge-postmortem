@@ -244,11 +244,32 @@ nvcc 13.5. Script: `scripts/hardware_verify.py`; verbatim receipt:
 | eager CUDA run numerically correct vs independent reference (allclose rtol=1e-4/atol=1e-5) | **10/10** (max abs err ≤ 9.5e-7) |
 | `torch.compile` (Inductor → Triton kernels) compile pass | **10/10** |
 | compiled output numerically correct | **10/10** |
-| runtime (CUDA events, median of 50) vs reference, per family | quantize_g64 ≈ 4.0x (vs loop reference), rope ≈ 1.5x, dequantize_g64 ≈ 1.05x, causal_attn ≈ 0.6x (fused SDPA reference is faster), layernorm ≈ 0.27x (F.layer_norm is faster) — shown per family only, since the references mix loop-style and fused-PyTorch baselines and a cross-family median would not be comparable |
+| runtime (CUDA events, median of 50) vs reference, per family | see the per-family table below; shown per family only, since the references mix loop-style and fused-PyTorch baselines and a cross-family median would not be comparable |
+
+Speedup versus the reference, median of 50 CUDA-event runs, per family (`speedup_vs_reference_by_family`
+in each receipt):
+
+| family | RTX 5060 Ti (sm_120) | GB10 (sm_121) |
+|---|---:|---:|
+| quantize_g64 | 4.05x | 3.95x |
+| rope | 1.55x | 1.57x |
+| dequantize_g64 | 1.03x | 1.03x |
+| causal_attn | 0.67x | 0.11x |
+| layernorm | 0.30x | 0.29x |
 
 The mutations are plain PyTorch, so what actually ran on the GPU was PyTorch's eager kernels
 and, under `torch.compile`, Inductor/Triton compiled kernels; the nvcc row verifies only that
 the sm_120 CUDA toolchain itself works (it compiles and runs a trivial add kernel).
+
+**A second GPU: NVIDIA GB10 (sm_121, 120 GiB unified memory, driver 580.178.04, torch 2.15.0+cu132).**
+The same script ran the same 10 mutations: eager correct 10/10,
+`torch.compile` pass 10/10 (correct 10/10),
+and the nvcc probe for `compute_121` passed (`64.000000 no error`). Receipt: `results/hardware_verification_gb10.json`.
+The GB10 is shared: 4 other compute processes were resident at the start, and the receipt's
+`gpu_contention` block records the utilization while the script ran (mean 24.7%, max 94%, which includes this
+script's own kernels). The sampler does not separate other jobs' kernels from this script's, and the GPU read 0% just before and after the run, so treat the GB10 timings as indicative. `causal_attn` is 0.11x here against 0.67x on the
+5060 Ti. I measured that gap and did not investigate it. Two details of the receipt: torch's CUDA runtime is 13.2 while the installed nvcc is 13.0 (both recorded verbatim),
+and the mutations are plain PyTorch, so this verifies correctness and compilation on a second architecture, not hand-tuned kernels.
 
 Honest reading: the synthesized mutations are **numerically correct and compilable on real
 hardware** — the static screen's "valid" now has a measured hardware counterpart. Speed vs the

@@ -105,6 +105,10 @@ def check_claims() -> None:
     for what, text in wanted.items():
         if text not in readme:
             fail("claims", f"README does not state {what} = {text}")
+    for path in sorted((ROOT / "results").glob("hardware_verification*.json")):
+        for family, speedup in json.loads(path.read_text())["summary"]["speedup_vs_reference_by_family"].items():
+            if f"{speedup:.2f}x" not in readme:
+                fail("claims", f"README does not state {path.name} {family} speedup = {speedup:.2f}x")
     ladder_path = ROOT / "results/ladder.json"
     if ladder_path.exists():
         for row in json.loads(ladder_path.read_text())["rows"]:

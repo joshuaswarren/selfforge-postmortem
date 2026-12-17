@@ -1,0 +1,300 @@
+{
+ "description": "Hardware verification of all 10 synthesized mutations (5 full-lineage Savant + 5 RAG) compiled and run on a real NVIDIA GPU. Correctness vs independent reference implementations; runtime via CUDA events (median of iters); torch.compile = Inductor/Triton compile pass/fail.",
+ "measured_at_utc": "2026-12-17T16:47:47.217723+00:00",
+ "host": "NVIDIA GB10 host",
+ "platform": "Linux-7.0.0-1019-nvidia-aarch64-with-glibc2.39",
+ "python": "3.12.3",
+ "torch_version": "2.15.0+cu132",
+ "cuda_available": true,
+ "device": {
+  "name": "NVIDIA GB10",
+  "capability": [
+   12,
+   1
+  ],
+  "driver_version": "580.178.04",
+  "cuda_runtime": "13.2",
+  "total_mem_mb": 124544
+ },
+ "nvcc": {
+  "nvcc_cmd": "nvcc",
+  "nvcc_version": [
+   "Cuda compilation tools, release 13.0, V13.0.88",
+   "Build cuda_13.0.r13.0/compiler.36424714_0"
+  ],
+  "arch_probe": {
+   "arch": "compute_121,sm_121",
+   "compile_cmd": "nvcc -gencode=arch=compute_121,code=sm_121 -o hw_probe hw_probe.cu",
+   "compile_rc": 0,
+   "compile_stderr_tail": [],
+   "run_rc": 0,
+   "run_stdout": "64.000000 no error",
+   "pass": true
+  }
+ },
+ "arms": {
+  "full_synth": {
+   "label": "full-lineage savant",
+   "mutations": [
+    {
+     "arm": "full_synth",
+     "family": "causal_attn",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.24379199743270874,
+      "reference_ms_median": 0.027023999951779842,
+      "speedup_vs_reference": 0.11084859321208435,
+      "iters": 50,
+      "compiled_ms_median": 0.028736000880599022,
+      "compiled_speedup_vs_reference": 0.9404231320867258
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "rope",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.04668800160288811,
+      "reference_ms_median": 0.07518399879336357,
+      "speedup_vs_reference": 1.6103494733583266,
+      "iters": 50,
+      "compiled_ms_median": 0.021296000108122826,
+      "compiled_speedup_vs_reference": 3.530428174851789
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "quantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.041760001331567764,
+      "reference_ms_median": 0.1637759953737259,
+      "speedup_vs_reference": 3.9218388446248014,
+      "iters": 50,
+      "compiled_ms_median": 0.017904000356793404,
+      "compiled_speedup_vs_reference": 9.147452642424884
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "dequantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.010400000028312206,
+      "reference_ms_median": 0.010847999714314938,
+      "speedup_vs_reference": 1.0430768927676086,
+      "iters": 50,
+      "compiled_ms_median": 0.018319999799132347,
+      "compiled_speedup_vs_reference": 0.5921397288895555
+     }
+    },
+    {
+     "arm": "full_synth",
+     "family": "layernorm",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.036479998379945755,
+      "reference_ms_median": 0.010912000201642513,
+      "speedup_vs_reference": 0.2991228258288848,
+      "iters": 50,
+      "compiled_ms_median": 0.018192000687122345,
+      "compiled_speedup_vs_reference": 0.5998240869332663
+     }
+    }
+   ]
+  },
+  "rag_synth": {
+   "label": "small-context RAG",
+   "mutations": [
+    {
+     "arm": "rag_synth",
+     "family": "causal_attn",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 8.940696716308594e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 8.940696716308594e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.2396480068564415,
+      "reference_ms_median": 0.026976000517606735,
+      "speedup_vs_reference": 0.11256509441268339,
+      "iters": 50,
+      "compiled_ms_median": 0.028863999992609024,
+      "compiled_speedup_vs_reference": 0.9345898186153778
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "rope",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 2.384185791015625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.0483039990067482,
+      "reference_ms_median": 0.0735040009021759,
+      "speedup_vs_reference": 1.5216959757701882,
+      "iters": 50,
+      "compiled_ms_median": 0.02175999991595745,
+      "compiled_speedup_vs_reference": 3.3779412309773296
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "quantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.0414079986512661,
+      "reference_ms_median": 0.16512000560760498,
+      "speedup_vs_reference": 3.987635504875004,
+      "iters": 50,
+      "compiled_ms_median": 0.018015999346971512,
+      "compiled_speedup_vs_reference": 9.165187144356866
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "dequantize_g64",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 0.0
+     },
+     "timing": {
+      "mutation_ms_median": 0.01071999967098236,
+      "reference_ms_median": 0.011008000001311302,
+      "speedup_vs_reference": 1.0268657032806185,
+      "iters": 50,
+      "compiled_ms_median": 0.018848000094294548,
+      "compiled_speedup_vs_reference": 0.584040744176541
+     }
+    },
+    {
+     "arm": "rag_synth",
+     "family": "layernorm",
+     "ast_valid": true,
+     "novel": true,
+     "eager": {
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "compiled": {
+      "compile_ok": true,
+      "correct": true,
+      "max_abs_err": 9.5367431640625e-07
+     },
+     "timing": {
+      "mutation_ms_median": 0.03907199949026108,
+      "reference_ms_median": 0.010960000101476908,
+      "speedup_vs_reference": 0.28050778676450255,
+      "iters": 50,
+      "compiled_ms_median": 0.01848000008612871,
+      "compiled_speedup_vs_reference": 0.5930735958006625
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "mutations_total": 10,
+  "eager_correct": 10,
+  "compiled_ok": 10,
+  "compiled_correct": 10,
+  "nvcc_arch_probe_pass": true,
+  "speedup_vs_reference_by_family": {
+   "causal_attn": 0.11170684381238387,
+   "dequantize_g64": 1.0349712980241135,
+   "layernorm": 0.28981530629669366,
+   "quantize_g64": 3.9547371747499027,
+   "rope": 1.5660227245642573
+  },
+  "execution_note": "The mutations are plain PyTorch and ran as PyTorch eager kernels and, under torch.compile, as Inductor/Triton compiled kernels; the nvcc row compiles and runs a trivial add kernel and verifies only that the CUDA toolchain for this GPU's arch works."
+ },
+ "gpu_contention": {
+  "sampled_every_s": 0.5,
+  "samples": 23,
+  "mean_util_pct": 24.7,
+  "max_util_pct": 94,
+  "other_compute_processes_at_start": 4,
+  "note": "Utilization of the whole GPU while this script ran, including this script's own kernels. Other compute processes at the start were not started by this script."
+ }
+}
