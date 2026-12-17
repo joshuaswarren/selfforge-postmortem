@@ -63,14 +63,13 @@ def main() -> None:
             "prompt_sha256": d.get("prompt_sha256"),
         }
 
-    hw_path = RESULTS / "hardware_verification.json"
-    hw = json.loads(hw_path.read_text()) if hw_path.exists() else None
+    hws = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("hardware_verification*.json"))]
     ladder_path = RESULTS / "ladder.json"
     ladder = json.loads(ladder_path.read_text()) if ladder_path.exists() else None
 
     blob = {
         "runs": runs,
-        "hw": hw,
+        "hws": hws,
         "ladder": ladder,
         "cycles": cycles["cycles"],
         "famPass": cycles["family_passes_per_gen"],
@@ -270,11 +269,9 @@ TEMPLATE = r"""<!DOCTYPE html>
 <section id="hw">
   <h2 class="serif"><span class="no">07</span>Hardware verification on a real NVIDIA GPU</h2>
   <p class="lede">All 10 synthesized mutations (5 full-lineage + 5 RAG) compiled and executed on real
-  hardware. Receipt: <code>results/hardware_verification.json</code> (regenerate with
+  hardware, once per GPU. Receipts: <code>results/hardware_verification*.json</code> (regenerate with
   <code>scripts/hardware_verify.py</code> on any CUDA host).</p>
-  <div id="hwEnv"></div>
-  <div id="hwTable"></div>
-  <div id="hwSummary"></div>
+  <div id="hwBody"></div>
 </section>
 
 <section id="repro">
@@ -428,47 +425,48 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
     if (i === 0) { b.classList.add('on'); renderMuts(arm); }
   });
 
-  // ---- hardware verification (real GPU)
+  // ---- hardware verification (real GPU), one block per receipt
   (function () {
-    const hw = DATA.hw;
-    if (!hw) {
-      $('#hwEnv').innerHTML = '<p class="small">results/hardware_verification.json not present — hardware pass not run.</p>';
+    const body = $('#hwBody');
+    if (!DATA.hws.length) {
+      body.innerHTML = '<p class="small">No results/hardware_verification*.json present: hardware pass not run.</p>';
       return;
     }
-    const d = hw.device || {};
-    $('#hwEnv').innerHTML = `<p class="small">measured ${esc(hw.measured_at_utc)} on <b>${esc(hw.host)}</b> ·
-      <b>${esc(d.name || 'n/a')}</b> (sm_${(d.capability || []).join('') || '?'}, ${esc(d.total_mem_mb || '?')} MiB) ·
-      torch ${esc(hw.torch_version)} · CUDA runtime ${esc(d.cuda_runtime || '?')} · NVIDIA driver ${esc(d.driver_version || '?')} ·
-      nvcc ${esc((hw.nvcc.arch_probe && hw.nvcc.arch_probe.compile_rc === 0) ? 'probe sm_' + (d.capability || []).join('') + ' PASS' : 'see receipt')}
-      · nvcc probe: ${esc(hw.nvcc.arch_probe ? (hw.nvcc.arch_probe.pass ? 'PASS' : 'FAIL') : 'n/a')}</p>`;
-    const rows = [];
-    for (const [arm, a] of Object.entries(hw.arms)) {
-      for (const m of a.mutations) {
-        const eg = m.eager || {}, cp = m.compiled || {}, tm = m.timing || {};
-        rows.push(`<tr><td>${arm === 'full_synth' ? 'full-lineage' : 'RAG'}</td><td><b>${esc(m.family)}</b></td>
-          <td><span class="badge ${eg.correct ? 'pass' : 'fail'}">${eg.correct ? 'correct' : 'MISMATCH'}</span></td>
-          <td class="small">${eg.max_abs_err === null || eg.max_abs_err === undefined ? (eg.error || '—') : 'max|Δ|=' + Number(eg.max_abs_err).toExponential(2)}</td>
-          <td><span class="badge ${cp.compile_ok ? 'pass' : 'fail'}">${cp.compile_ok ? 'triton compile ok' : 'COMPILE FAIL'}</span></td>
-          <td class="num">${tm.mutation_ms_median !== undefined ? tm.mutation_ms_median.toFixed(3) : '—'}</td>
-          <td class="num">${tm.reference_ms_median !== undefined ? tm.reference_ms_median.toFixed(3) : '—'}</td>
-          <td class="num">${tm.speedup_vs_reference !== undefined && tm.speedup_vs_reference !== null ? tm.speedup_vs_reference.toFixed(3) + 'x' : '—'}</td></tr>`);
+    body.innerHTML = DATA.hws.map((hw) => {
+      const d = hw.device || {};
+      const s = hw.summary || {};
+      const cap = (d.capability || []).join('');
+      const probe = s.nvcc_arch_probe_pass !== undefined ? s.nvcc_arch_probe_pass : s.nvcc_sm120_probe_pass;
+      const rows = [];
+      for (const [arm, a] of Object.entries(hw.arms)) {
+        for (const m of a.mutations) {
+          const eg = m.eager || {}, cp = m.compiled || {}, tm = m.timing || {};
+          rows.push(`<tr><td>${arm === 'full_synth' ? 'full-lineage' : 'RAG'}</td><td><b>${esc(m.family)}</b></td>
+            <td><span class="badge ${eg.correct ? 'pass' : 'fail'}">${eg.correct ? 'correct' : 'MISMATCH'}</span></td>
+            <td class="small">${eg.max_abs_err === null || eg.max_abs_err === undefined ? (eg.error || '—') : 'max|Δ|=' + Number(eg.max_abs_err).toExponential(2)}</td>
+            <td><span class="badge ${cp.compile_ok ? 'pass' : 'fail'}">${cp.compile_ok ? 'triton compile ok' : 'COMPILE FAIL'}</span></td>
+            <td class="num">${tm.mutation_ms_median !== undefined ? tm.mutation_ms_median.toFixed(3) : '—'}</td>
+            <td class="num">${tm.reference_ms_median !== undefined ? tm.reference_ms_median.toFixed(3) : '—'}</td>
+            <td class="num">${tm.speedup_vs_reference !== undefined && tm.speedup_vs_reference !== null ? tm.speedup_vs_reference.toFixed(3) + 'x' : '—'}</td></tr>`);
+        }
       }
-    }
-    $('#hwTable').innerHTML = `<table><thead><tr><th>arm</th><th>family</th><th>eager vs ref</th><th>max abs err</th>
-      <th>torch.compile (Inductor/Triton)</th><th>mut ms (median)</th><th>ref ms (median)</th><th>speedup</th></tr></thead>
-      <tbody>${rows.join('')}</tbody></table>`;
-    const s = hw.summary || {};
-    const famSp = s.speedup_vs_reference_by_family
-      ? Object.entries(s.speedup_vs_reference_by_family).map(([f, v]) => f + ' ' + v.toFixed(2) + 'x').join(', ')
-      : 'n/a';
-    $('#hwSummary').innerHTML = `<p class="small">summary: ${s.mutations_total} mutations · eager correct
-      ${s.eager_correct}/${s.mutations_total} · torch.compile pass ${s.compiled_ok}/${s.mutations_total}
-      (correct ${s.compiled_correct}/${s.mutations_total}) · nvcc sm_${(d.capability || []).join('')} probe
-      ${s.nvcc_sm120_probe_pass === true ? 'PASS' : s.nvcc_sm120_probe_pass === false ? 'FAIL' : 'n/a'} ·
-      speedup vs reference by family (references mix loop-style and fused-PyTorch baselines, so no
-      cross-family median): ${esc(famSp)}.
-      ${esc(s.execution_note || '')}
-      Full verbatim receipt in <code>results/hardware_verification.json</code>.</p>`;
+      const famSp = s.speedup_vs_reference_by_family
+        ? Object.entries(s.speedup_vs_reference_by_family).map(([f, v]) => f + ' ' + v.toFixed(2) + 'x').join(', ')
+        : 'n/a';
+      const c = hw.gpu_contention;
+      const busy = c ? ` · GPU busy while this ran: mean ${c.mean_util_pct}%, max ${c.max_util_pct}% (${c.samples} samples), ${c.other_compute_processes_at_start} other compute processes at the start; timings may be contended` : '';
+      return `<h3 class="serif">${esc(d.name || 'n/a')} (sm_${esc(cap) || '?'})</h3>
+        <p class="small">measured ${esc(hw.measured_at_utc)} · torch ${esc(hw.torch_version)} · CUDA runtime ${esc(d.cuda_runtime || '?')} ·
+        NVIDIA driver ${esc(d.driver_version || '?')} · ${esc(d.total_mem_mb || '?')} MiB · nvcc probe sm_${esc(cap)}
+        ${probe === true ? 'PASS' : probe === false ? 'FAIL' : 'n/a'}${busy}</p>
+        <table><thead><tr><th>arm</th><th>family</th><th>eager vs ref</th><th>max abs err</th>
+        <th>torch.compile (Inductor/Triton)</th><th>mut ms (median)</th><th>ref ms (median)</th><th>speedup</th></tr></thead>
+        <tbody>${rows.join('')}</tbody></table>
+        <p class="small">summary: ${s.mutations_total} mutations · eager correct ${s.eager_correct}/${s.mutations_total} ·
+        torch.compile pass ${s.compiled_ok}/${s.mutations_total} (correct ${s.compiled_correct}/${s.mutations_total}) ·
+        speedup vs reference by family (references mix loop-style and fused-PyTorch baselines, so no cross-family median):
+        ${esc(famSp)}. ${esc(s.execution_note || '')}</p>`;
+    }).join('');
   })();
 
   // ---- trace replay

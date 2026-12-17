@@ -70,6 +70,12 @@ class ContestCheck(unittest.TestCase):
         self.edit("README.md", "0.983", "0.999")
         self.assert_fails("README does not state full-lineage F1")
 
+    def test_a_drifted_hardware_speedup_fails(self):
+        speedup = json.loads((self.work / "results/hardware_verification_gb10.json").read_text())[
+            "summary"]["speedup_vs_reference_by_family"]["quantize_g64"]
+        self.edit("README.md", f"{speedup:.2f}x", "9.99x")
+        self.assert_fails("quantize_g64 speedup")
+
     def test_a_drifted_ladder_number_fails(self):
         self.edit("README.md", "| 0.462 |", "| 0.999 |")
         self.assert_fails("README does not state ladder ladder_bm25_p50 F1 = 0.462")

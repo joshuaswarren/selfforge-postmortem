@@ -12,7 +12,8 @@ results/synthesis.json and, for EVERY ONE:
      the mutation and the reference, reporting speedup = ref_ms / mut_ms.
 
 Also proves the nvcc toolchain itself by compiling and running a trivial
-CUDA kernel for the GPU's exact arch (sm_120 on RTX 5060 Ti).
+CUDA kernel for the GPU's exact arch (sm_120 on an RTX 5060 Ti, sm_121 on a GB10), and records how
+busy the GPU was while it ran (`gpu_contention`).
 
 Everything measured is written verbatim to a receipt JSON. Nothing is
 fabricated: any failure is recorded as a failure.
@@ -32,6 +33,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -158,6 +160,45 @@ def nvidia_driver_version():
     return None
 
 
+class UtilSampler(threading.Thread):
+    """Samples GPU utilization while the run is going. Timings from a GPU that other jobs are using
+    are contended; the receipt says how contended instead of leaving the reader to guess."""
+
+    def __init__(self, every_s=0.5):
+        super().__init__(daemon=True)
+        self.every_s = every_s
+        self.samples = []
+        self.stop = threading.Event()
+
+    @staticmethod
+    def query(field):
+        try:
+            p = subprocess.run(["nvidia-smi", f"--query-{field[0]}={field[1]}", "--format=csv,noheader,nounits"],
+                               capture_output=True, text=True, timeout=20)
+            return p.stdout.strip().splitlines() if p.returncode == 0 else []
+        except Exception:
+            return []
+
+    def run(self):
+        while not self.stop.is_set():
+            rows = self.query(("gpu", "utilization.gpu"))
+            if rows and rows[0].strip().isdigit():
+                self.samples.append(int(rows[0]))
+            self.stop.wait(self.every_s)
+
+    def report(self, others_at_start):
+        n = len(self.samples)
+        return {
+            "sampled_every_s": self.every_s,
+            "samples": n,
+            "mean_util_pct": round(sum(self.samples) / n, 1) if n else None,
+            "max_util_pct": max(self.samples) if n else None,
+            "other_compute_processes_at_start": others_at_start,
+            "note": "Utilization of the whole GPU while this script ran, including this script's own "
+                    "kernels. Other compute processes at the start were not started by this script.",
+        }
+
+
 def nvcc_receipt():
     """Prove the nvcc toolchain: compile + run a trivial kernel for the GPU's arch.
 
@@ -213,6 +254,10 @@ def main():
     # Neutral host label derived from the GPU name (never the machine hostname).
     host_label = (f"{torch.cuda.get_device_name(0)} host"
                   if torch.cuda.is_available() else "local CPU host")
+    sampler = UtilSampler()
+    others_at_start = len(UtilSampler.query(("compute-apps", "pid"))) if device == "cuda" else None
+    if device == "cuda":
+        sampler.start()
     receipt = {
         "description": "Hardware verification of all 10 synthesized mutations "
                        "(5 full-lineage Savant + 5 RAG) compiled and run on a real NVIDIA GPU. "
@@ -305,7 +350,7 @@ def main():
         "eager_correct": sum(1 for m in allm if m.get("eager", {}).get("correct")),
         "compiled_ok": sum(1 for m in allm if m.get("compiled", {}).get("compile_ok")),
         "compiled_correct": sum(1 for m in allm if m.get("compiled", {}).get("correct")),
-        "nvcc_sm120_probe_pass": receipt["nvcc"].get("arch_probe", {}).get("pass"),
+        "nvcc_arch_probe_pass": receipt["nvcc"].get("arch_probe", {}).get("pass"),
         # Per-family only: references mix loop-style (quantize, rope) and fused
         # PyTorch (SDPA, layer_norm) baselines, so a single median across families
         # would not be comparable.
@@ -315,6 +360,10 @@ def main():
                           "compiles and runs a trivial add kernel and verifies only that the "
                           "CUDA toolchain for this GPU's arch works.",
     }
+    if device == "cuda":
+        sampler.stop.set()
+        sampler.join(timeout=5)
+        receipt["gpu_contention"] = sampler.report(others_at_start)
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(receipt, indent=1) + "\n")
