@@ -15,9 +15,8 @@ results/synthesis_{full_synth,rag_synth}.json. A mutation is VALID if it
 (1) AST-parses, (2) contains no banned-delegation pattern
 (results/triage_rules.json patterns + bare-@ regex), (3) is NOVEL
 (normalized source differs from all 960 shipped lineage sources).
-HONEST LIMIT: no CUDA toolchain exists in this environment, so "compile"
-is reported as Python-AST validity + static rule screen only; hardware
-compile-pass was NOT run and is not claimed.
+This scorer applies the static screen only; the same mutations are compiled and
+run on a real GPU by scripts/hardware_verify.py (results/hardware_verification.json).
 
 Writes results/synthesis.json. Pure stdlib, deterministic, CI-safe
 (it scores the committed live responses, never re-calls the API).
@@ -27,6 +26,8 @@ import json
 import pathlib
 import re
 import string
+
+from spend import ledger as spend_ledger
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -203,26 +204,26 @@ def main() -> None:
             "mutations": scored,
         }
 
-    spend_tokens = 0
-    for arm in ("full_detect", "full_synth", "rag_detect", "rag_synth"):
-        d = json.loads((RESULTS / f"synthesis_{arm}.json").read_text())
-        spend_tokens += (d.get("usage") or {}).get("total_tokens", 0)
+    spend = spend_ledger()
 
     out = {
         "description": "Head-to-head: full-lineage Savant vs small-context+5-neighbor RAG. "
                        "Detection scored against deterministic ground truth "
                        "(results/cycles.json). Mutation validity = Python-AST parse + "
                        "banned-pattern screen + novelty vs all 960 lineage sources. "
-                       "HONEST LIMIT: no CUDA toolchain in this environment; hardware "
-                       "compile-pass was NOT measured and is not claimed.",
+                       "Hardware compile, correctness and timing of the same mutations are in "
+                       "results/hardware_verification.json.",
         "ground_truth_cycles": len(truth),
         "target_families": list(TARGET_FAMILIES),
         "detection": detect,
         "synthesis": synth,
         "spend": {
-            "total_tokens_this_sprint": spend_tokens,
-            "usd_at_list_price_0": 0.0,
-            "usd_at_0.20_per_M_upper_bound": round(spend_tokens * 0.20 / 1_000_000, 4),
+            "live_calls": spend["calls"],
+            "input_tokens": spend["input_tokens"],
+            "cached_tokens": spend["cached_tokens"],
+            "output_tokens": spend["output_tokens"],
+            "total_tokens": spend["total_tokens"],
+            "usd_at_list_price": spend["usd_at_list_price"],
             "guard_tokens": 15_000_000,
         },
     }
@@ -235,7 +236,7 @@ def main() -> None:
     for arm, r in synth.items():
         print(f"synth {arm}: proposed={r['proposed']} valid={r['valid']} "
               f"yield={r['yield_rate']:.3f} ast={r['ast_valid_rate']:.3f} novel={r['novel_rate']:.3f}")
-    print(f"spend: {spend_tokens} tokens total this sprint")
+    print(f"spend: {spend['total_tokens']} tokens, ${spend['usd_at_list_price']} at list price")
 
 
 if __name__ == "__main__":
