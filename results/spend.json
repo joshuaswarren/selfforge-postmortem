@@ -125,6 +125,13 @@
    "output_tokens": 26721,
    "usd": 0.022616
   },
+  "ladder_rev_full.json": {
+   "calls": 1,
+   "input_tokens": 122476,
+   "cached_tokens": 0,
+   "output_tokens": 31281,
+   "usd": 0.027888
+  },
   "leakfree.json": {
    "calls": 1,
    "input_tokens": 27850,
@@ -196,10 +203,10 @@
    "usd": 0.00706
   }
  },
- "calls": 35,
- "input_tokens": 1258855,
+ "calls": 36,
+ "input_tokens": 1381331,
  "cached_tokens": 334592,
- "output_tokens": 550632,
- "total_tokens": 1809487,
- "usd_at_list_price": 0.3711
+ "output_tokens": 581913,
+ "total_tokens": 1963244,
+ "usd_at_list_price": 0.399
 }

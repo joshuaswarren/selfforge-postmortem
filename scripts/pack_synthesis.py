@@ -118,12 +118,13 @@ def render_run(r):
             f"COMPILER/RUNTIME OUTPUT: {out}\n")
 
 
-def build_lineage_pack(data, keep=None):
+def build_lineage_pack(data, keep=None, gens=None):
     """The whole lineage, or with `keep` (a set of run keys) only a window of it. A window is laid out
     the same way; empty families, tasks and generations are left out and the heading says how many of
     the 960 runs it holds."""
+    gens = tuple(gens) if gens else GENS
     by_fam = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(list)))
-    for g in GENS:
+    for g in gens:
         for r in data[g]:
             if keep is None or r["_key"] in keep:
                 by_fam[r["family"]][r["task_id"]][g].append(r)
@@ -140,7 +141,7 @@ def build_lineage_pack(data, keep=None):
         parts.append(f"\n===== FAMILY {fam} =====\n")
         for tid in sorted(by_fam[fam]):
             parts.append(f"\n--- TASK {tid} ({fam}) ---\n")
-            for g in GENS:
+            for g in gens:
                 if keep is not None and not by_fam[fam][tid][g]:
                     continue
                 parts.append(f"  [{g}]\n")

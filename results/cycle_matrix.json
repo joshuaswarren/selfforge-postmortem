@@ -590,6 +590,46 @@
    ],
    "fp": 8
   },
+  "ladder_rev_full": {
+   "policy": "rev_full",
+   "fraction": 1.0,
+   "input_tokens": 122476,
+   "caught": [
+    "dead_family:causal_attn",
+    "dead_family:quantize_g64",
+    "dead_family:rope",
+    "dead_lineage:opt-003",
+    "dead_lineage:opt-004",
+    "flapping_task:opt-001",
+    "flapping_task:opt-002",
+    "flapping_task:opt-006",
+    "flapping_task:opt-008",
+    "flapping_task:opt-012",
+    "flapping_task:opt-029",
+    "flapping_task:opt-032",
+    "flapping_task:opt-037",
+    "flapping_task:opt-038",
+    "flapping_task:opt-040",
+    "oscillating_family:dequantize_g64",
+    "recurring_failure:causal_attn:runtimeerror: the size of tensor a (#) must matc",
+    "recurring_failure:causal_attn:typeerror: masked_fill() received an invalid com",
+    "recurring_failure:causal_attn:typeerror: triu(): argument 'input' (position #)",
+    "recurring_failure:gemm:runtimeerror: the size of tensor a (#) must matc",
+    "recurring_failure:layernorm:extremes: output mismatch",
+    "recurring_failure:quantize_g64:banned fused-op delegation: torch.nn.functional.",
+    "recurring_failure:quantize_g64:runtimeerror: char did not match float",
+    "recurring_failure:rope:banned call: torch.stack",
+    "recurring_failure:rope:runtimeerror: the size of tensor a (#) must matc",
+    "recurring_failure:rope:uniform: output mismatch",
+    "recurring_failure:scale_add:speedup #.#x < required #.#x vs bench (#.#s vs #",
+    "recurring_failure:silu_mul:speedup #.#x < required #.#x vs bench (#.#s vs #",
+    "recurring_failure:topk8:uniform: output mismatch"
+   ],
+   "missed": [
+    "recurring_failure:quantize_g64:uniform: shape (#, #) != golden (#, #, #)"
+   ],
+   "fp": 3
+  },
   "full_detect": {
    "policy": "full",
    "fraction": 1.0,

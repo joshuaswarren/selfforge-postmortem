@@ -131,6 +131,17 @@ def build() -> dict:
             "question": question(len(keys)),
             "max_output_tokens": 60000,
         }
+    keys = sorted(runs)
+    arms["ladder_rev_full"] = {
+        "policy": "rev_full",
+        "fraction": 1.0,
+        "n_runs": len(keys),
+        "rendered_bytes": total,
+        "keys": keys,
+        "gen_order": list(reversed(ps.GENS)),
+        "question": question(len(keys)),
+        "max_output_tokens": 60000,
+    }
     for tag, gens in (("outer", ("g32", "g34")), ("inner", ("g33", "g331"))):
         keys = sorted(k for k in runs if k.split("-")[0] in gens)
         nbytes = sum(sizes[k] for k in keys)
@@ -149,7 +160,7 @@ def build() -> dict:
 
 def context_for(arm: dict, data: dict) -> str:
     """The window of `data` that `arm` names."""
-    return ps.build_lineage_pack(data, keep=set(arm["keys"]))
+    return ps.build_lineage_pack(data, keep=set(arm["keys"]), gens=arm.get("gen_order"))
 
 
 def main() -> None:
