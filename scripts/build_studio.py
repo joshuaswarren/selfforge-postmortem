@@ -66,7 +66,7 @@ def main() -> None:
     hws = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("hardware_verification*.json"))]
     ladder_path = RESULTS / "ladder.json"
     ladder = json.loads(ladder_path.read_text()) if ladder_path.exists() else None
-    matrix_path = RESULTS / "ladder_matrix.json"
+    matrix_path = RESULTS / "cycle_matrix.json"
     ladder_matrix = json.loads(matrix_path.read_text()) if matrix_path.exists() else None
 
     blob = {
@@ -261,7 +261,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <p class="small" id="ladderNote"></p>
   <h3 class="serif" style="margin-top:28px">Which cycles each window caught</h3>
   <p class="small">Every arm's verbatim response is re-scored against the same 30 ground-truth cycles
-  (<code>results/ladder_matrix.json</code>). Green = the cycle was caught; click a row for its
+  (<code>results/cycle_matrix.json</code>). Green = the cycle was caught; click a row for its
   deterministic detail; grey = missed. Column header shows false positives the arm invented.</p>
   <div id="cycleMatrix" style="overflow-x:auto"></div>
 </section>

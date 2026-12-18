@@ -59,7 +59,7 @@ def main() -> None:
             "caught": sorted(mm["truth"] for mm in m["matches"] if mm["truth"]),
             "missed": sorted(m["missed"]), "fp": m["fp"],
         }
-    (RESULTS / "ladder_matrix.json").write_text(json.dumps(matrix, indent=1) + "\n")
+    (RESULTS / "cycle_matrix.json").write_text(json.dumps(matrix, indent=1) + "\n")
     for r in rows:
         print(f"{r['arm']:<22} {r['input_tokens']:>8,} in  reported={r['reported']:>3}  "
               f"P={r['precision']:.3f} R={r['recall']:.3f} F1={r['f1']:.3f}")
