@@ -9,7 +9,7 @@
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -42,7 +42,7 @@ L 96.826862 235.754109
 L 96.826862 172.920913 
 L 64.016084 172.920913 
 z
-" clip-path="url(#p70c6e2790f)" style="fill: #0072b2"/>
+" clip-path="url(#pf2812cad7e)" style="fill: #0072b2"/>
    </g>
    <g id="patch_4">
     <path d="M 129.637641 235.754109 
@@ -50,7 +50,7 @@ L 162.448419 235.754109
 L 162.448419 172.920913 
 L 129.637641 172.920913 
 z
-" clip-path="url(#p70c6e2790f)" style="fill: #0072b2"/>
+" clip-path="url(#pf2812cad7e)" style="fill: #0072b2"/>
    </g>
    <g id="patch_5">
     <path d="M 195.259198 235.754109 
@@ -58,7 +58,7 @@ L 228.069976 235.754109
 L 228.069976 86.938644 
 L 195.259198 86.938644 
 z
-" clip-path="url(#p70c6e2790f)" style="fill: #0072b2"/>
+" clip-path="url(#pf2812cad7e)" style="fill: #0072b2"/>
    </g>
    <g id="patch_6">
     <path d="M 260.880754 235.754109 
@@ -66,7 +66,7 @@ L 293.691533 235.754109
 L 293.691533 172.920913 
 L 260.880754 172.920913 
 z
-" clip-path="url(#p70c6e2790f)" style="fill: #0072b2"/>
+" clip-path="url(#pf2812cad7e)" style="fill: #0072b2"/>
    </g>
    <g id="patch_7">
     <path d="M 326.502311 235.754109 
@@ -74,7 +74,7 @@ L 359.31309 235.754109
 L 359.31309 196.896738 
 L 326.502311 196.896738 
 z
-" clip-path="url(#p70c6e2790f)" style="fill: #0072b2"/>
+" clip-path="url(#pf2812cad7e)" style="fill: #0072b2"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -215,17 +215,17 @@ L -3.5 0
    <g id="line2d_12">
     <path d="M 49.251234 79.497871 
 L 374.07794 79.497871 
-" clip-path="url(#p70c6e2790f)" style="fill: none; stroke-dasharray: 7.4,3.2; stroke-dashoffset: 0; stroke: #e69f00; stroke-width: 2"/>
+" clip-path="url(#pf2812cad7e)" style="fill: none; stroke-dasharray: 7.4,3.2; stroke-dashoffset: 0; stroke: #e69f00; stroke-width: 2"/>
    </g>
    <g id="line2d_13">
     <path d="M 49.251234 172.920913 
 L 374.07794 172.920913 
-" clip-path="url(#p70c6e2790f)" style="fill: none; stroke-dasharray: 12.8,3.2,2,3.2; stroke-dashoffset: 0; stroke: #009e73; stroke-width: 2"/>
+" clip-path="url(#pf2812cad7e)" style="fill: none; stroke-dasharray: 12.8,3.2,2,3.2; stroke-dashoffset: 0; stroke: #009e73; stroke-width: 2"/>
    </g>
    <g id="line2d_14">
     <path d="M 49.251234 91.89916 
 L 374.07794 91.89916 
-" clip-path="url(#p70c6e2790f)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #7f7f7f"/>
+" clip-path="url(#pf2812cad7e)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #7f7f7f"/>
    </g>
    <g id="patch_8">
     <path d="M 49.251234 235.754109 
@@ -321,7 +321,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p70c6e2790f">
+  <clipPath id="pf2812cad7e">
    <rect x="49.251234" y="20.798437" width="324.826706" height="214.955672"/>
   </clipPath>
  </defs>
