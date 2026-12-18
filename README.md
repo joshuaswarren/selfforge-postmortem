@@ -227,8 +227,8 @@ sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
 | full lineage (100%) | 122,454 | 29 | 1.000 | 0.967 | 0.983 |
 
 Reading it: recall climbs with the share of the lineage in the window, and the full lineage is best.
-The 75% arms sharpen the shape: a random 75% window already reports the same 29 cycles as the full
-lineage but leaks 4 false positives (F1 0.847 vs 0.983), while BM25 at 75% still misses half the
+The 75% arms sharpen the shape: a random 75% window reports 29 cycles, 25 of them real, and misses
+four the full lineage finds (F1 0.847 vs 0.983), while BM25 at 75% still misses half the
 cycles (F1 0.612) — retrieval order, not just coverage, decides whether the pattern completes.
 Two seeds on the random windows show the honest spread: seed 2 scores 0.643 at 50% and 0.712 at 75%
 against seed 1's 0.828 and 0.847 — window F1 moves by roughly ±0.1 with the draw, the ordering
@@ -238,13 +238,15 @@ still ~25% of the lineage — Savant reports `TOTAL_CYCLES: 0` with zero false p
 hallucinate cross-generation structure it cannot see, and a cycle is definitionally invisible inside
 one generation: the win is the cross-generation view, not the token count. The generation-pair arms
 sharpen it further: g32+g34 and g33+g331 at ~50% of the lineage score F1 0.182 and 0.278 — *worse than
-a random 25% window* (0.409) at twice the tokens — because only the three never-pass `dead_family`
-cycles survive a skipped middle; every oscillation, flap and recurring failure needs the complete
-ordered sequence. It is not generation count or token volume; it is the full ordered lineage. The reversed-order
-control completes the argument: the same 960 runs with generations newest-first still scores F1
-0.935 (vs 0.983 chronological) — the generation labels let the model reconstruct the timeline at
-full coverage, but the ~0.05 F1 cost and the partial-window collapse together show order is
-signal, not decoration.
+a random 25% window* (0.409) at twice the tokens — because only the never-pass `dead_family` and
+`dead_lineage` cycles survive a skipped middle (the pair arms change which generations are visible,
+not only their order, so they bound the effect rather than isolate it); every oscillation, flap and
+recurring failure needs the complete ordered sequence. It is not generation count or token volume;
+it is the full lineage in order. The reversed-order control is consistent with order mattering: the
+same 960 runs with generations newest-first still scores F1 0.935 (vs 0.983 chronological) — the
+generation labels let the model reconstruct the timeline at full coverage, and the ~0.05 F1 cost is
+three extra false positives, inside the ±0.1 seed spread, so one call per arm cannot confirm an
+order effect.
 A window of similar runs is not a substitute for the whole lineage: a cycle is a pattern across
 generations, so the runs most similar to the question are not the runs that complete a pattern, and the
 BM25 windows score below the random ones at every size. Limits: one call per arm, one model, two seeds on the random windows only,
