@@ -400,7 +400,7 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
     if (!L) { $('#ladderBars').textContent = 'The ladder has not been run.'; return; }
     const label = (r) => ({full: 'full lineage', rag5: '5-neighbor retrieval'}[r.policy] ||
       (r.policy === 'random_s2' ? 'random (seed 2)' : r.policy) + ' ' + (r.fraction * 100) + '%');
-    const colour = {random: '#9a3b26', random_s2: '#7c2d1e', bm25: '#b07d2b', full: '#2e6b46', rag5: '#6b655c'};
+    const colour = {random: '#9a3b26', random_s2: '#7c2d1e', bm25: '#b07d2b', full: '#2e6b46', rag5: '#6b655c', g32: '#5b7f95', g34: '#8a5a2b'};
     $('#ladderBars').innerHTML = L.rows.map(r => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">
       <div style="width:210px;font-size:14px">${esc(label(r))}</div>
       <div style="flex:1;background:var(--chip);height:20px"><div style="width:${(r.f1 * 100).toFixed(1)}%;height:20px;background:${colour[r.policy]}"></div></div>

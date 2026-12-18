@@ -119,6 +119,18 @@ def build() -> dict:
             "question": question(len(chosen)),
             "max_output_tokens": 60000,
         }
+    for g in ("g32", "g34"):
+        keys = sorted(k for k in runs if k.startswith(g + "-"))
+        nbytes = sum(sizes[k] for k in keys)
+        arms[f"ladder_{g}_only"] = {
+            "policy": g,
+            "fraction": nbytes / total,
+            "n_runs": len(keys),
+            "rendered_bytes": sum(sizes[k] for k in keys),
+            "keys": keys,
+            "question": question(len(keys)),
+            "max_output_tokens": 60000,
+        }
     return {"model": MODEL, "seed": SEED, "seed_b": SEED_B, "query": QUERY,
             "full_rendered_bytes": total, "arms": arms}
 

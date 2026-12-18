@@ -44,6 +44,20 @@
    "f1": 0.30769230769230765
   },
   {
+   "arm": "ladder_g32_only",
+   "policy": "g32",
+   "fraction": 0.23189827578592745,
+   "n_runs": 240,
+   "input_tokens": 30312,
+   "reported": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 30,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  {
    "arm": "ladder_bm25_p25",
    "policy": "bm25",
    "fraction": 0.25,
@@ -70,6 +84,20 @@
    "precision": 0.6428571428571429,
    "recall": 0.3,
    "f1": 0.4090909090909091
+  },
+  {
+   "arm": "ladder_g34_only",
+   "policy": "g34",
+   "fraction": 0.2714075719053417,
+   "n_runs": 240,
+   "input_tokens": 33715,
+   "reported": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 30,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0
   },
   {
    "arm": "ladder_bm25_p50",

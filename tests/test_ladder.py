@@ -98,7 +98,7 @@ class Spend(unittest.TestCase):
     def test_a_dry_run_prints_the_worst_case_and_makes_no_call(self):
         result = self.run_script("--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("worst case at list price: $0.36 for 10 calls", result.stdout)
+        self.assertIn("worst case at list price: $0.42 for 12 calls", result.stdout)
 
 
 class Scoring(unittest.TestCase):
