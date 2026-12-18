@@ -39,6 +39,27 @@ def main() -> None:
         rows.append(row(arm, policy, fraction, n_runs, d["response"], d["usage"], truth))
     rows.sort(key=lambda r: (r["input_tokens"] or 0))
     (RESULTS / "ladder.json").write_text(json.dumps({"ground_truth_cycles": len(truth), "rows": rows}, indent=1) + "\n")
+
+    matrix = {"cycles": [c["id"] for c in truth], "arms": {}}
+    for path in files:
+        d = json.loads(pathlib.Path(path).read_text())
+        m = match_report(parse_cycles(d.get("response") or ""), truth)
+        matrix["arms"][d["arm"]] = {
+            "policy": d["policy"], "fraction": d["fraction"],
+            "input_tokens": (d.get("usage") or {}).get("input_tokens"),
+            "caught": sorted(mm["truth"] for mm in m["matches"] if mm["truth"]),
+            "missed": sorted(m["missed"]), "fp": m["fp"],
+        }
+    for arm, policy, fraction, n_runs in (("full_detect", "full", 1.0, 960), ("rag_detect", "rag5", None, 5)):
+        d = json.loads((RESULTS / f"synthesis_{arm}.json").read_text())
+        m = match_report(parse_cycles(d.get("response") or ""), truth)
+        matrix["arms"][arm] = {
+            "policy": policy, "fraction": fraction,
+            "input_tokens": (d.get("usage") or {}).get("input_tokens"),
+            "caught": sorted(mm["truth"] for mm in m["matches"] if mm["truth"]),
+            "missed": sorted(m["missed"]), "fp": m["fp"],
+        }
+    (RESULTS / "ladder_matrix.json").write_text(json.dumps(matrix, indent=1) + "\n")
     for r in rows:
         print(f"{r['arm']:<22} {r['input_tokens']:>8,} in  reported={r['reported']:>3}  "
               f"P={r['precision']:.3f} R={r['recall']:.3f} F1={r['f1']:.3f}")
