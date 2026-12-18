@@ -32,6 +32,7 @@ def main() -> None:
     dry = "--dry-run" in sys.argv
     confirmed = "--confirm-spend" in sys.argv
     wanted = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--arm=")]
+    tag = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--tag=")), "")
     spec = json.loads((ROOT / "packed" / "prompts_ladder.json").read_text())
     names = wanted or list(spec["arms"])
     for name in names:
@@ -56,12 +57,13 @@ def main() -> None:
     for name, arm, user in jobs:
         resp = rs.call_savant(key, user, arm["max_output_tokens"])
         text, kind = rs.extract_text(resp)
-        entry = {"arm": name, "model": spec["model"], "policy": arm["policy"], "fraction": arm["fraction"],
+        stem = f"{name}_{tag}" if tag else name
+        entry = {"arm": stem, "model": spec["model"], "policy": arm["policy"], "fraction": arm["fraction"],
                  "n_runs": arm["n_runs"], "prompt_sha256": hashlib.sha256(user.encode()).hexdigest(),
                  "max_output_tokens": arm["max_output_tokens"], "response": text, "response_kind": kind,
                  "usage": resp.get("usage")}
-        (rs.OUT / f"{name}.json").write_text(json.dumps(entry, indent=1))
-        print(f"{name}: usage={json.dumps(entry['usage'])}")
+        (rs.OUT / f"{stem}.json").write_text(json.dumps(entry, indent=1))
+        print(f"{stem}: usage={json.dumps(entry['usage'])}")
 
 
 if __name__ == "__main__":

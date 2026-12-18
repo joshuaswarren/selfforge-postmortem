@@ -531,12 +531,12 @@
   }
  },
  "spend": {
-  "live_calls": 36,
-  "input_tokens": 1381331,
+  "live_calls": 37,
+  "input_tokens": 1503807,
   "cached_tokens": 334592,
-  "output_tokens": 581913,
-  "total_tokens": 1963244,
-  "usd_at_list_price": 0.399,
+  "output_tokens": 613965,
+  "total_tokens": 2117772,
+  "usd_at_list_price": 0.4272,
   "guard_tokens": 15000000
  }
 }
