@@ -32,6 +32,7 @@ MODEL = "subq-savant-1.4"
 FRACTIONS = {"p125": 0.125, "p25": 0.25, "p50": 0.5, "p75": 0.75}
 POLICIES = ("random", "bm25")
 SEED = 20261217
+SEED_B = 20261218
 QUERY = ("dead end cycle oscillation recurring failure repeated across generations never passes "
          "flips pass fail same error mismatch")
 BM25_K1, BM25_B = 1.5, 0.75
@@ -104,7 +105,22 @@ def build() -> dict:
                 "question": question(len(chosen)),
                 "max_output_tokens": 60000,
             }
-    return {"model": MODEL, "seed": SEED, "query": QUERY, "full_rendered_bytes": total, "arms": arms}
+    shuffled_b = sorted(runs)
+    random.Random(SEED_B).shuffle(shuffled_b)
+    for tag in ("p50", "p75"):
+        frac = FRACTIONS[tag]
+        chosen = sorted(take_to_budget(shuffled_b, sizes, int(total * frac)))
+        arms[f"ladder_random_s2_{tag}"] = {
+            "policy": "random_s2",
+            "fraction": frac,
+            "n_runs": len(chosen),
+            "rendered_bytes": sum(sizes[k] for k in chosen),
+            "keys": chosen,
+            "question": question(len(chosen)),
+            "max_output_tokens": 60000,
+        }
+    return {"model": MODEL, "seed": SEED, "seed_b": SEED_B, "query": QUERY,
+            "full_rendered_bytes": total, "arms": arms}
 
 
 def context_for(arm: dict, data: dict) -> str:

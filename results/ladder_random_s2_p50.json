@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_random_s2_p50",
+ "model": "subq-savant-1.4",
+ "policy": "random_s2",
+ "fraction": 0.5,
+ "n_runs": 473,
+ "prompt_sha256": "c97c0b60169d7e789d45b319f9767d9955594c7d74c74cdbcd9085161bf7858e",
+ "max_output_tokens": 60000,
+ "response": "CYCLE oscillating_family dequantize_g64 :: majority state F->P->F->P across g32 (5P/6F) -> g33 (8P/0F) -> g331 (3P/5F) -> g34 (6P/0F), 3 flips\nCYCLE oscillating_family topk8 :: g32 tie (3P/3F) -> g33 pass (8P/0F) -> g331 fail (2P/4F) -> g34 pass (6P/3F), P->F->P = 2 flips after the tie\nCYCLE dead_family causal_attn :: g32 0P/7F, g33 2P/7F, g331 0P/5F, g34 0P/8F - never majority-passing\nCYCLE dead_family rope :: g32 1P/6F, g33 2P/6F, g331 2P/5F, g34 0P/9F - never majority-passing\nCYCLE dead_family quantize_g64 :: g32 2P/7F, g33 0P/7F, g331 2P/4F, g34 1P/5F - never majority-passing\nCYCLE dead_lineage opt-004 :: zero passes across g32-13, g33-12/16/19, g331-13/35, g34-12/13/19/23\nCYCLE dead_lineage opt-040 :: zero passes across g32-158/160, g33-158, g331-154, g34-155/157/158/165\nCYCLE flapping_task opt-001 :: g32 fail (g32-6) -> g33 pass (g33-2) -> g331 fail (g331-1/4) -> g34 fail (g34-0/3), F-P-F = 2 flips\nCYCLE flapping_task opt-006 :: g32 pass (g32-21) -> g33 pass (g33-21/22/26) -> g331 fail (g331-20) -> g34 pass (g34-22), P-P-F-P = 2 flips\nCYCLE flapping_task opt-007 :: g32 pass (g32-25/26) -> g33 pass (g33-23/28) -> g331 fail (g331-24) -> g34 pass (g34-21/27/28), P-P-F-P = 2 flips\nCYCLE flapping_task opt-008 :: g32 fail (g32-29/30) -> g33 pass (g33-30) -> g331 fail (g331-27/29) -> g34 pass (g34-29), F-P-F-P = 3 flips\nCYCLE flapping_task opt-011 :: g32 fail (g32-42) -> g33 fail (g33-41) -> g331 pass (g331-41/42/43) -> g34 fail (g34-38/39), F-F-P-F = 2 flips\nCYCLE flapping_task opt-012 :: g32 pass (g32-46) -> g33 fail (g33-50) -> g331 pass (g331-45/46/47) -> g34 pass (g34-45/48), P-F-P-P = 2 flips\nCYCLE flapping_task opt-031 :: g32 fail (g32-120/121) -> g33 fail (g33-120/122) -> g331 pass (g331-122) -> g34 fail (g34-123), F-F-P-F = 2 flips\nCYCLE flapping_task opt-032 :: g32 pass (g32-128) -> g33 fail (g33-125) -> g331 pass (g331-129) -> g34 fail (g34-124/125/127), P-F-P-F = 3 flips\nCYCLE flapping_task opt-037 :: g32 fail (g32-144/147) -> g33 pass (g33-146) -> g331 pass (g331-144) -> g34 fail (g34-144/145), F-P-P-F = 2 flips\nCYCLE flapping_task opt-038 :: g32 fail (g32-153) -> g33 fail (g33-148) -> g331 pass (g331-150) -> g34 fail (g34-149/150), F-F-P-F = 2 flips\nCYCLE flapping_task opt-051 :: g32 pass (g32-202) -> g33 fail (g33-202/204) -> g331 pass (g331-203) -> g34 pass (g34-201/203), P-F-P-P = 2 flips\nCYCLE flapping_task opt-053 :: g32 pass (g32-209/211) -> g33 pass (g33-210/211) -> g331 fail (g331-208) -> g34 pass (g34-209), P-P-F-P = 2 flips\nCYCLE flapping_task opt-055 :: g32 fail (g32-217/218) -> g33 pass (g33-218/219) -> g331 fail (g331-219) -> g34 pass (g34-217), F-P-F-P = 3 flips\nCYCLE recurring_failure causal_attn | mask-argument-error :: g32-6/g32-2, g33-1/9/16, g331-4/10, g34-0/3/10/13/23 (masked_fill/triu misuse, 4/4 generations)\nCYCLE recurring_failure causal_attn | shape-broadcast-mismatch :: g32-5/14, g33-6, g34-9/12 (size/expand mismatch, 3/4 generations)\nCYCLE recurring_failure rope | shape-broadcast-mismatch :: g32-155/158/160, g33-144/148/153/158, g331-151, g34-144/145/149/154/158/165 (broadcast size errors, 4/4 generations)\nCYCLE recurring_failure layernorm | extremes-output-mismatch :: g33-106/109/110, g331-108/110, g34-111 (\"extremes: output mismatch\", 3/4 generations)\nCYCLE recurring_failure quantize_g64 | banned-fused-op-delegation :: g33-112, g331-120, g34-124/127 (torch.nn.functional.pad, 3/4 generations)\nCYCLE recurring_failure silu_mul | speedup-below-threshold :: g32-177/178/179/182/184/187/188/189/190/191, g33-190/191, g331-191 (3/4 generations)\nTOTAL_CYCLES: 26",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 62595,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 40547,
+  "output_tokens_details": {
+   "reasoning_tokens": 38997
+  },
+  "total_tokens": 103142
+ }
+}

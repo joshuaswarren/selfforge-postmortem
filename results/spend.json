@@ -83,6 +83,20 @@
    "output_tokens": 30657,
    "usd": 0.024554
   },
+  "ladder_random_s2_p50.json": {
+   "calls": 1,
+   "input_tokens": 62595,
+   "cached_tokens": 0,
+   "output_tokens": 40547,
+   "usd": 0.026533
+  },
+  "ladder_random_s2_p75.json": {
+   "calls": 1,
+   "input_tokens": 92554,
+   "cached_tokens": 0,
+   "output_tokens": 26721,
+   "usd": 0.022616
+  },
   "leakfree.json": {
    "calls": 1,
    "input_tokens": 27850,
@@ -154,10 +168,10 @@
    "usd": 0.00706
   }
  },
- "calls": 29,
- "input_tokens": 915874,
+ "calls": 31,
+ "input_tokens": 1071023,
  "cached_tokens": 334592,
- "output_tokens": 452784,
- "total_tokens": 1368658,
- "usd_at_list_price": 0.2879
+ "output_tokens": 520052,
+ "total_tokens": 1591075,
+ "usd_at_list_price": 0.337
 }

@@ -391,15 +391,15 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
     const L = DATA.ladder;
     if (!L) { $('#ladderBars').textContent = 'The ladder has not been run.'; return; }
     const label = (r) => ({full: 'full lineage', rag5: '5-neighbor retrieval'}[r.policy] ||
-      r.policy + ' ' + (r.fraction * 100) + '%');
-    const colour = {random: '#9a3b26', bm25: '#b07d2b', full: '#2e6b46', rag5: '#6b655c'};
+      (r.policy === 'random_s2' ? 'random (seed 2)' : r.policy) + ' ' + (r.fraction * 100) + '%');
+    const colour = {random: '#9a3b26', random_s2: '#7c2d1e', bm25: '#b07d2b', full: '#2e6b46', rag5: '#6b655c'};
     $('#ladderBars').innerHTML = L.rows.map(r => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">
       <div style="width:210px;font-size:14px">${esc(label(r))}</div>
       <div style="flex:1;background:var(--chip);height:20px"><div style="width:${(r.f1 * 100).toFixed(1)}%;height:20px;background:${colour[r.policy]}"></div></div>
       <div style="width:150px;font-size:13px;color:var(--mut)">F1 ${r.f1.toFixed(3)} &middot; ${(r.input_tokens / 1000).toFixed(1)}K tokens</div></div>`).join('');
     $('#ladderTable').innerHTML = `<table><thead><tr><th>arm</th><th>input tokens</th><th>cycles reported</th><th>precision</th><th>recall</th><th>F1</th></tr></thead><tbody>` +
       L.rows.map(r => `<tr><td>${esc(label(r))}</td><td class="num">${r.input_tokens.toLocaleString()}</td><td class="num">${r.reported}</td><td class="num">${r.precision.toFixed(3)}</td><td class="num">${r.recall.toFixed(3)}</td><td class="num">${r.f1.toFixed(3)}</td></tr>`).join('') + '</tbody></table>';
-    $('#ladderNote').textContent = 'One call per arm, one model, one seed: read the shape of the curve, not the third decimal. The bm25 windows are chosen by similarity to the question; the query words are in packed/prompts_ladder.json.';
+    $('#ladderNote').textContent = 'One call per arm, one model; the random windows run at two seeds: read the shape of the curve, not the third decimal. The bm25 windows are chosen by similarity to the question; the query words are in packed/prompts_ladder.json.';
   })();
 
   // ---- mutations

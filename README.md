@@ -201,7 +201,7 @@ by BM25 rank. Results are in the next section.
 
 ## Context-size ladder: where retrieval stops being enough
 
-Eight more live calls (`scripts/pack_ladder.py`, `scripts/run_ladder.py`, `scripts/score_ladder.py`;
+Ten more live calls (`scripts/pack_ladder.py`, `scripts/run_ladder.py`, `scripts/score_ladder.py`;
 `results/ladder.json`), each the same cycle question over a window of the lineage, scored against the
 same 30 model-free cycles. A window holds the share of the 960 runs shown; "random" is a seeded random
 sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
@@ -216,6 +216,8 @@ sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
 | random 50% | 62,199 | 28 | 0.857 | 0.800 | 0.828 |
 | bm25 50% | 61,929 | 9 | 1.000 | 0.300 | 0.462 |
 | random 75% | 92,254 | 29 | 0.862 | 0.833 | 0.847 |
+| random (seed 2) 50% | 62,595 | 26 | 0.692 | 0.600 | 0.643 |
+| random (seed 2) 75% | 92,554 | 29 | 0.724 | 0.700 | 0.712 |
 | bm25 75% | 93,233 | 19 | 0.789 | 0.500 | 0.612 |
 | full lineage (100%) | 122,454 | 29 | 1.000 | 0.967 | 0.983 |
 
@@ -223,9 +225,12 @@ Reading it: recall climbs with the share of the lineage in the window, and the f
 The 75% arms sharpen the shape: a random 75% window already reports the same 29 cycles as the full
 lineage but leaks 4 false positives (F1 0.847 vs 0.983), while BM25 at 75% still misses half the
 cycles (F1 0.612) — retrieval order, not just coverage, decides whether the pattern completes.
+Two seeds on the random windows show the honest spread: seed 2 scores 0.643 at 50% and 0.712 at 75%
+against seed 1's 0.828 and 0.847 — window F1 moves by roughly ±0.1 with the draw, the ordering
+(75% > 50%, full >> any window) holds on both, and no window seed approaches the full lineage's 0.983.
 A window of similar runs is not a substitute for the whole lineage: a cycle is a pattern across
 generations, so the runs most similar to the question are not the runs that complete a pattern, and the
-BM25 windows score below the random ones at every size. Limits: one call per arm, one model, one seed,
+BM25 windows score below the random ones at every size. Limits: one call per arm, one model, two seeds on the random windows only,
 and the BM25 query is mine (`packed/prompts_ladder.json`), so read the shape of the curve, not the third
 decimal. The full lineage is 122K tokens in and 151K with the model's reasoning, about 4% of Savant's 4M
 window, so this entry shows that the context must be large against a retrieval window, not that it
@@ -287,8 +292,8 @@ cycles with caught/missed badges, family lineage, the head-to-head table, a repl
 the verbatim Savant traces, and section 06 with the real-GPU hardware-verification table.
 
 **Spend**: every live Savant call in this repo is one row of `results/spend.json`
-(`python3 scripts/spend.py`): 29 calls, 1,368,658 tokens (915,874 input, 334,592 of them cached, plus
-452,784 output) = **$0.29 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
+(`python3 scripts/spend.py`): 31 calls, 1,591,075 tokens (1,071,023 input, 334,592 of them cached, plus
+520,052 output) = **$0.34 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
 [release notes](https://docs.subq.ai/using-the-api/release-notes)). One ladder call's response was
 lost when its job hit a time limit and was run again; the lost call is not in the ledger and cost at
 most about $0.04. Savant was free to use until 2026-12-13; this repo does not claim its calls were
