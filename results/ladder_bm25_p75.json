@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_bm25_p75",
+ "model": "subq-savant-1.4",
+ "policy": "bm25",
+ "fraction": 0.75,
+ "n_runs": 845,
+ "prompt_sha256": "675ec5afc31d5333cd4020f78e72dcee8e97826e172e4e6079b8ed3a72263990",
+ "max_output_tokens": 60000,
+ "response": "CYCLE oscillating_family dequantize_g64 :: majority-pass no in g32 (5/16 runs) -> yes in g33 (16/16) -> no in g331 (5/16) -> yes in g34 (15/16): 3 flips\nCYCLE oscillating_family topk8 :: majority-pass no in g32 (4/16) -> yes in g33 (13/16) -> no in g331 (8/16, exactly half) -> yes in g34 (13/16): 3 flips\nCYCLE oscillating_family rope :: majority-pass no in g32 (0/4) -> yes in g33 (4/6) -> no in g331 (2/6) -> no in g34 (0/3): 2 flips\nCYCLE dead_family causal_attn :: 0 passes in all 13 shown runs across g32/g33/g331/g34 (never majority-passing)\nCYCLE dead_family quantize_g64 :: best generation g32 has only 4/14 passes (g33 1/13, g331 2/12, g34 1/10) - never majority-passing\nCYCLE dead_lineage opt-004 :: zero passes in every shown generation: g32-13 fail, g33-12 fail, g34-19 fail (g331 not shown)\nCYCLE flapping_task opt-006 :: has-pass Y(g32) Y(g33) N(g331) Y(g34): 2 flips\nCYCLE flapping_task opt-008 :: has-pass N(g32) Y(g33) N(g331) Y(g34): 3 flips\nCYCLE flapping_task opt-012 :: has-pass Y(g32) N(g33) Y(g331) Y(g34): 2 flips\nCYCLE flapping_task opt-029 :: has-pass Y(g32) N(g33) Y(g331) N(g34): 3 flips\nCYCLE flapping_task opt-031 :: has-pass N(g32) Y(g33) N(g331) Y(g34): 3 flips\nCYCLE flapping_task opt-032 :: has-pass Y(g32) N(g33) Y(g331) N(g34): 3 flips\nCYCLE recurring_failure causal_attn | output mismatch :: g33-12 uniform, g331-8 extremes, g34-19 extremes = 3 of 4 generations\nCYCLE recurring_failure gemm | shape mismatch :: g32-55, g33-46/g33-49/g33-52, g34-52 = 3 of 4 generations\nCYCLE recurring_failure layernorm | output mismatch :: g32-106/107/110, g33-106/109/110, g331-108/110/111, g34-111 = 4 of 4 generations\nCYCLE recurring_failure quantize_g64 | shape mismatch :: g32-108/115, g33-111/114/115, g34-112/119 = 3 of 4 generations\nCYCLE recurring_failure quantize_g64 | dtype mismatch :: g32-111, g331-113/117, g34-115 (\"Char did not match Float\") = 3 of 4 generations\nCYCLE recurring_failure rope | output mismatch :: g32-147, g33-145, g331-152, g34-152/153 = 4 of 4 generations\nCYCLE recurring_failure scale_add | speedup below 1.5x :: g32-167, g33-173, g331-165, g34-170/171 = 4 of 4 generations\nTOTAL_CYCLES: 19",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 93233,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 41848,
+  "output_tokens_details": {
+   "reasoning_tokens": 41030
+  },
+  "total_tokens": 135081
+ }
+}

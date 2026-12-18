@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_g32_only",
+ "model": "subq-savant-1.4",
+ "policy": "g32",
+ "fraction": 0.23189827578592745,
+ "n_runs": 240,
+ "prompt_sha256": "29bd0d08f111b7ff2ba74dc3c58a0852042b043e9418270d74414661e40cd1a9",
+ "max_output_tokens": 60000,
+ "response": "TOTAL_CYCLES: 0",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 30312,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 3663,
+  "output_tokens_details": {
+   "reasoning_tokens": 3652
+  },
+  "total_tokens": 33975
+ }
+}

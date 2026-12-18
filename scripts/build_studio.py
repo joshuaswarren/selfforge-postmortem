@@ -66,11 +66,14 @@ def main() -> None:
     hws = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("hardware_verification*.json"))]
     ladder_path = RESULTS / "ladder.json"
     ladder = json.loads(ladder_path.read_text()) if ladder_path.exists() else None
+    matrix_path = RESULTS / "cycle_matrix.json"
+    ladder_matrix = json.loads(matrix_path.read_text()) if matrix_path.exists() else None
 
     blob = {
         "runs": runs,
         "hws": hws,
         "ladder": ladder,
+        "ladderMatrix": ladder_matrix,
         "cycles": cycles["cycles"],
         "famPass": cycles["family_passes_per_gen"],
         "lineage": cycles["task_lineage"],
@@ -256,6 +259,11 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div id="ladderBars"></div>
   <div id="ladderTable"></div>
   <p class="small" id="ladderNote"></p>
+  <h3 class="serif" style="margin-top:28px">Which cycles each window caught</h3>
+  <p class="small">Every arm's verbatim response is re-scored against the same 30 ground-truth cycles
+  (<code>results/cycle_matrix.json</code>). Green = the cycle was caught; click a row for its
+  deterministic detail; grey = missed. Column header shows false positives the arm invented.</p>
+  <div id="cycleMatrix" style="overflow-x:auto"></div>
 </section>
 
 <section id="trace">
@@ -395,15 +403,35 @@ shipped data or logged verbatim from the API &middot; no keys, no secrets.</foot
     const L = DATA.ladder;
     if (!L) { $('#ladderBars').textContent = 'The ladder has not been run.'; return; }
     const label = (r) => ({full: 'full lineage', rag5: '5-neighbor retrieval'}[r.policy] ||
-      r.policy + ' ' + (r.fraction * 100) + '%');
-    const colour = {random: '#9a3b26', bm25: '#b07d2b', full: '#2e6b46', rag5: '#6b655c'};
+      (r.policy === 'random_s2' ? 'random (seed 2)' : r.policy) + ' ' + (r.fraction * 100) + '%');
+    const colour = {random: '#9a3b26', random_s2: '#7c2d1e', bm25: '#b07d2b', full: '#2e6b46', rag5: '#6b655c', g32: '#5b7f95', g34: '#8a5a2b', pair_outer: '#3d5a80', pair_inner: '#98c1d9'};
     $('#ladderBars').innerHTML = L.rows.map(r => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">
       <div style="width:210px;font-size:14px">${esc(label(r))}</div>
       <div style="flex:1;background:var(--chip);height:20px"><div style="width:${(r.f1 * 100).toFixed(1)}%;height:20px;background:${colour[r.policy]}"></div></div>
       <div style="width:150px;font-size:13px;color:var(--mut)">F1 ${r.f1.toFixed(3)} &middot; ${(r.input_tokens / 1000).toFixed(1)}K tokens</div></div>`).join('');
     $('#ladderTable').innerHTML = `<table><thead><tr><th>arm</th><th>input tokens</th><th>cycles reported</th><th>precision</th><th>recall</th><th>F1</th></tr></thead><tbody>` +
       L.rows.map(r => `<tr><td>${esc(label(r))}</td><td class="num">${r.input_tokens.toLocaleString()}</td><td class="num">${r.reported}</td><td class="num">${r.precision.toFixed(3)}</td><td class="num">${r.recall.toFixed(3)}</td><td class="num">${r.f1.toFixed(3)}</td></tr>`).join('') + '</tbody></table>';
-    $('#ladderNote').textContent = 'One call per arm, one model, one seed: read the shape of the curve, not the third decimal. The bm25 windows are chosen by similarity to the question; the query words are in packed/prompts_ladder.json.';
+    $('#ladderNote').textContent = 'One call per arm, one model; the random windows run at two seeds: read the shape of the curve, not the third decimal. The bm25 windows are chosen by similarity to the question; the query words are in packed/prompts_ladder.json.';
+    const M = DATA.ladderMatrix;
+    if (M) {
+      const det = {}; DATA.cycles.forEach(c => det[c.id] = c);
+      const arms = Object.keys(M.arms).sort((a, b) => (M.arms[a].input_tokens || 0) - (M.arms[b].input_tokens || 0));
+      const cell = (on) => on ? '<span style="color:#2e6b46;font-weight:700">&#10003;</span>' : '<span style="color:#c9c2b6">&middot;</span>';
+      let h = '<table style="border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:3px 8px 3px 0">cycle</th>' +
+        arms.map(a => { const m = M.arms[a]; const lbl = label({policy: m.policy, fraction: m.fraction});
+          return `<th style="padding:3px 6px;text-align:center;font-weight:600" title="${esc(lbl)} — ${m.fp} false positive(s)">${esc(lbl).replace(/ /g, '<br>')}<br><span style="font-weight:400;color:var(--mut)">${m.fp}fp</span></th>`; }).join('') + '</tr></thead><tbody>';
+      M.cycles.forEach(cid => {
+        const c = det[cid] || {};
+        h += `<tr class="cycRow" data-cid="${esc(cid)}" style="cursor:pointer"><td style="padding:3px 8px 3px 0;white-space:nowrap" title="${esc(c.detail || '')}">${esc(cid.length > 44 ? cid.slice(0, 42) + '…' : cid)}</td>` +
+          arms.map(a => `<td style="text-align:center;padding:3px 6px">${cell(M.arms[a].caught.includes(cid))}</td>`).join('') + '</tr>';
+      });
+      h += '</tbody></table><div id="cycleDetail" class="small" style="margin-top:8px;min-height:1.2em"></div>';
+      $('#cycleMatrix').innerHTML = h;
+      document.querySelectorAll('#cycleMatrix .cycRow').forEach(tr => tr.addEventListener('click', () => {
+        const c = det[tr.dataset.cid] || {};
+        $('#cycleDetail').textContent = tr.dataset.cid + ' — ' + (c.detail || '');
+      }));
+    }
   })();
 
   // ---- mutations

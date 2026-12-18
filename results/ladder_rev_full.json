@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_rev_full",
+ "model": "subq-savant-1.4",
+ "policy": "rev_full",
+ "fraction": 1.0,
+ "n_runs": 960,
+ "prompt_sha256": "9fd84dc2be57b4d4efd7c527d92ea5ef1a5ceccf1d8cb328e266709f14250f3f",
+ "max_output_tokens": 60000,
+ "response": "CYCLE oscillating_family dequantize_g64 :: g32 5/16 F -> g33 16/16 P -> g331 5/16 F -> g34 15/16 P (3 majority flips)\nCYCLE oscillating_family topk8 :: g32 4/16 F -> g33 13/16 P -> g331 8/16 tie F -> g34 13/16 P (3 majority flips)\nCYCLE dead_family causal_attn :: g32 0/16, g33 3/16, g331 0/16, g34 0/16; never majority-passing\nCYCLE dead_family quantize_g64 :: g32 4/16, g33 1/16, g331 3/16, g34 2/16; never majority-passing\nCYCLE dead_family rope :: g32 1/16, g33 4/16, g331 5/16, g34 0/16; never majority-passing\nCYCLE dead_lineage opt-003 :: g32,g33,g331,g34 all 0/4 passes\nCYCLE dead_lineage opt-004 :: g32,g33,g331,g34 all 0/4 passes\nCYCLE flapping_task opt-001 :: g32 F -> g33 P -> g331 F -> g34 F (2 flips)\nCYCLE flapping_task opt-002 :: g32 F -> g33 P -> g331 F -> g34 F (2 flips)\nCYCLE flapping_task opt-006 :: g32 P -> g33 P -> g331 F -> g34 P (2 flips)\nCYCLE flapping_task opt-008 :: g32 F -> g33 P -> g331 F -> g34 P (3 flips)\nCYCLE flapping_task opt-012 :: g32 P -> g33 F -> g331 P -> g34 P (2 flips)\nCYCLE flapping_task opt-029 :: g32 P -> g33 F -> g331 P -> g34 P (2 flips)\nCYCLE flapping_task opt-032 :: g32 P -> g33 F -> g331 P -> g34 F (3 flips)\nCYCLE flapping_task opt-037 :: g32 F -> g33 P -> g331 P -> g34 F (2 flips)\nCYCLE flapping_task opt-038 :: g32 F -> g33 P -> g331 P -> g34 F (2 flips)\nCYCLE flapping_task opt-040 :: g32 F -> g33 F -> g331 P -> g34 F (2 flips)\nCYCLE recurring_failure causal_attn | masked_fill misuse :: g32-4, g33-5, g331-4, g34-0 misuse masked_fill (value/mask order or non-bool mask)\nCYCLE recurring_failure causal_attn | triu misuse :: g32-8, g33-0, g331-5, g34-2 pass non-tensor or wrong-arity input to torch.triu\nCYCLE recurring_failure causal_attn | banned delegation :: g32-0 (@ matmul), g33-11 (.softmax), g331-2 (@ matmul)\nCYCLE recurring_failure causal_attn | shape/broadcast mismatch :: g32-5, g33-6, g331-6, g34-4 tensor-size/broadcast errors\nCYCLE recurring_failure causal_attn | numerical output mismatch :: g33-12 uniform, g331-8 output, g34-19 extremes\nCYCLE recurring_failure gemm | shape/broadcast mismatch :: g32-55, g33-46, g34-50 size/broadcast errors (g331 clean)\nCYCLE recurring_failure layernorm | numerical output mismatch :: g32-106, g33-106, g331-108, g34-111 uniform/extremes mismatches\nCYCLE recurring_failure quantize_g64 | banned F.pad delegation :: g32-123, g33-112, g331-120, g34-124 banned torch.nn.functional.pad\nCYCLE recurring_failure quantize_g64 | int8 dtype mismatch :: g32-111, g331-113, g34-115 int8/float dtype mismatch (g33 clean)\nCYCLE recurring_failure rope | broadcast shape mismatch :: g32-148, g33-144, g331-148, g34-149 t-broadcast size errors\nCYCLE recurring_failure rope | banned torch.stack :: g32-142, g331-146, g34-150 banned torch.stack\nCYCLE recurring_failure rope | numerical output mismatch :: g32-147, g33-145, g331-152, g34-152 uniform output mismatch\nCYCLE recurring_failure scale_add | speedup below threshold :: g32-169, g33-173, g331-165, g34-170 all <1.5x\nCYCLE recurring_failure silu_mul | speedup below threshold :: g32-177, g33-188, g331-190 all <1.5x (g34 fails via banned silu instead)\nCYCLE recurring_failure topk8 | numerical output mismatch :: g32-213, g33-216, g331-208, g34-210 wrong slice/exp-normalized output\nTOTAL_CYCLES: 32",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 122476,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 31281,
+  "output_tokens_details": {
+   "reasoning_tokens": 30086
+  },
+  "total_tokens": 153757
+ }
+}

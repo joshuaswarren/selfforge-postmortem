@@ -18,7 +18,7 @@ that repeat across generations.
 
 | criterion | evidence in this repo | stated limit |
 |---|---|---|
-| Use of long context | Full lineage: 29 of 30 cross-generation cycles found, 0 false positives (F1 0.983). Same question over a 5-neighbor retrieval window of 5,265 tokens: 5 found (F1 0.278). The ladder below fills the gap between: F1 0.31 at 12.5% of the lineage, 0.41 at 25%, 0.83 at 50%. | The pack is 122K tokens, about 3% of Savant's window. The baselines are windows of the same model, not another model. |
+| Use of long context | Full lineage: 29 of 30 cross-generation cycles found, 0 false positives (F1 0.983). Same question over a 5-neighbor retrieval window of 5,265 tokens: 5 found (F1 0.278). The ladder below fills the gap between: F1 0.31 at 12.5% of the lineage, 0.41 at 25%, 0.83 at 50%, 0.85 at 75% (random order). | The pack is 122K tokens, about 3% of Savant's window. The baselines are windows of the same model, not another model. |
 | Technical execution | Ground truth comes from `scripts/detect_cycles.py` with no model. CI rebuilds every chart, table and the studio page byte for byte and fails on drift. `scripts/contest_check.py` fails on a dead link, a claim that no longer matches `results/`, a gap in the studio, or a leaked key or path. All 10 synthesized kernels were compiled and run on a real GPU. | Hardware speedups are mixed per family; they are correctness-grade kernels. |
 | Usefulness | `results/triage_rules.json` is a ready source-only pre-gate filter; `docs/index.html` lets a SelfForge operator browse all 960 runs and the 30 cycles. | The filter beats the majority baseline on two of three held-out generations. |
 | Originality | Savant as the memory of a training loop: it holds every earlier generation's failures at once and proposes the next mutation against all of them. | One model family, one dataset. |
@@ -201,7 +201,7 @@ by BM25 rank. Results are in the next section.
 
 ## Context-size ladder: where retrieval stops being enough
 
-Six more live calls (`scripts/pack_ladder.py`, `scripts/run_ladder.py`, `scripts/score_ladder.py`;
+Fifteen more live calls (`scripts/pack_ladder.py`, `scripts/run_ladder.py`, `scripts/score_ladder.py`;
 `results/ladder.json`), each the same cycle question over a window of the lineage, scored against the
 same 30 model-free cycles. A window holds the share of the 960 runs shown; "random" is a seeded random
 sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
@@ -215,12 +215,41 @@ sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
 | bm25 25% | 31,176 | 14 | 0.214 | 0.100 | 0.136 |
 | random 50% | 62,199 | 28 | 0.857 | 0.800 | 0.828 |
 | bm25 50% | 61,929 | 9 | 1.000 | 0.300 | 0.462 |
+| random 75% | 92,254 | 29 | 0.862 | 0.833 | 0.847 |
+| random (seed 2) 50% | 62,595 | 26 | 0.692 | 0.600 | 0.643 |
+| random (seed 2) 75% | 92,554 | 29 | 0.724 | 0.700 | 0.712 |
+| bm25 75% | 93,233 | 19 | 0.789 | 0.500 | 0.612 |
+| generation g32 only (~23%) | 30,312 | 0 | — | 0.000 | 0.000 |
+| generation g34 only (~27%) | 33,715 | 0 | — | 0.000 | 0.000 |
+| generations g32+g34 only (~50%) | 62,558 | 3 | 1.000 | 0.100 | 0.182 |
+| generations g33+g331 only (~50%) | 61,247 | 6 | 0.833 | 0.167 | 0.278 |
+| full lineage, generations reversed (100%) | 122,476 | 32 | 0.906 | 0.967 | 0.935 |
 | full lineage (100%) | 122,454 | 29 | 1.000 | 0.967 | 0.983 |
 
 Reading it: recall climbs with the share of the lineage in the window, and the full lineage is best.
+The 75% arms sharpen the shape: a random 75% window reports 29 cycles, 25 of them real, and misses
+four the full lineage finds (F1 0.847 vs 0.983), while BM25 at 75% still misses half the
+cycles (F1 0.612) — retrieval order, not just coverage, decides whether the pattern completes.
+Two seeds on the random windows show the honest spread: seed 2 scores 0.643 at 50% and 0.712 at 75%
+against seed 1's 0.828 and 0.847 — window F1 moves by roughly ±0.1 with the draw, the ordering
+(75% > 50%, full >> any window) holds on both, and no window seed approaches the full lineage's 0.983.
+The single-generation controls are the cleanest evidence in the table: shown only g32 or only g34 —
+still ~25% of the lineage — Savant reports `TOTAL_CYCLES: 0` with zero false positives. It does not
+hallucinate cross-generation structure it cannot see, and a cycle is definitionally invisible inside
+one generation: the win is the cross-generation view, not the token count. The generation-pair arms
+sharpen it further: g32+g34 and g33+g331 at ~50% of the lineage score F1 0.182 and 0.278 — *worse than
+a random 25% window* (0.409) at twice the tokens — because only the never-pass `dead_family` and
+`dead_lineage` cycles survive a skipped middle (the pair arms change which generations are visible,
+not only their order, so they bound the effect rather than isolate it); every oscillation, flap and
+recurring failure needs the complete ordered sequence. It is not generation count or token volume;
+it is the full lineage in order. The reversed-order control is consistent with order mattering: the
+same 960 runs with generations newest-first still scores F1 0.935 (vs 0.983 chronological) — the
+generation labels let the model reconstruct the timeline at full coverage, and the ~0.05 F1 cost is
+three extra false positives, inside the ±0.1 seed spread, so one call per arm cannot confirm an
+order effect.
 A window of similar runs is not a substitute for the whole lineage: a cycle is a pattern across
 generations, so the runs most similar to the question are not the runs that complete a pattern, and the
-BM25 windows score below the random ones at every size. Limits: one call per arm, one model, one seed,
+BM25 windows score below the random ones at every size. Limits: one call per arm, one model, two seeds on the random windows only,
 and the BM25 query is mine (`packed/prompts_ladder.json`), so read the shape of the curve, not the third
 decimal. The full lineage is 122K tokens in and 151K with the model's reasoning, about 4% of Savant's 4M
 window, so this entry shows that the context must be large against a retrieval window, not that it
@@ -282,8 +311,8 @@ cycles with caught/missed badges, family lineage, the head-to-head table, a repl
 the verbatim Savant traces, and section 06 with the real-GPU hardware-verification table.
 
 **Spend**: every live Savant call in this repo is one row of `results/spend.json`
-(`python3 scripts/spend.py`): 27 calls, 1,110,666 tokens (730,387 input, 334,592 of them cached, plus
-380,279 output) = **$0.23 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
+(`python3 scripts/spend.py`): 36 calls, 1,963,244 tokens (1,381,331 input, 334,592 of them cached, plus
+581,913 output) = **$0.40 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
 [release notes](https://docs.subq.ai/using-the-api/release-notes)). One ladder call's response was
 lost when its job hit a time limit and was run again; the lost call is not in the ledger and cost at
 most about $0.04. Savant was free to use until 2026-12-13; this repo does not claim its calls were

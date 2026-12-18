@@ -29,9 +29,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "packed" / "prompts_ladder.json"
 
 MODEL = "subq-savant-1.4"
-FRACTIONS = {"p125": 0.125, "p25": 0.25, "p50": 0.5}
+FRACTIONS = {"p125": 0.125, "p25": 0.25, "p50": 0.5, "p75": 0.75}
 POLICIES = ("random", "bm25")
 SEED = 20261217
+SEED_B = 20261218
 QUERY = ("dead end cycle oscillation recurring failure repeated across generations never passes "
          "flips pass fail same error mismatch")
 BM25_K1, BM25_B = 1.5, 0.75
@@ -104,12 +105,62 @@ def build() -> dict:
                 "question": question(len(chosen)),
                 "max_output_tokens": 60000,
             }
-    return {"model": MODEL, "seed": SEED, "query": QUERY, "full_rendered_bytes": total, "arms": arms}
+    shuffled_b = sorted(runs)
+    random.Random(SEED_B).shuffle(shuffled_b)
+    for tag in ("p50", "p75"):
+        frac = FRACTIONS[tag]
+        chosen = sorted(take_to_budget(shuffled_b, sizes, int(total * frac)))
+        arms[f"ladder_random_s2_{tag}"] = {
+            "policy": "random_s2",
+            "fraction": frac,
+            "n_runs": len(chosen),
+            "rendered_bytes": sum(sizes[k] for k in chosen),
+            "keys": chosen,
+            "question": question(len(chosen)),
+            "max_output_tokens": 60000,
+        }
+    for g in ("g32", "g34"):
+        keys = sorted(k for k in runs if k.startswith(g + "-"))
+        nbytes = sum(sizes[k] for k in keys)
+        arms[f"ladder_{g}_only"] = {
+            "policy": g,
+            "fraction": nbytes / total,
+            "n_runs": len(keys),
+            "rendered_bytes": nbytes,
+            "keys": keys,
+            "question": question(len(keys)),
+            "max_output_tokens": 60000,
+        }
+    keys = sorted(runs)
+    arms["ladder_rev_full"] = {
+        "policy": "rev_full",
+        "fraction": 1.0,
+        "n_runs": len(keys),
+        "rendered_bytes": total,
+        "keys": keys,
+        "gen_order": list(reversed(ps.GENS)),
+        "question": question(len(keys)),
+        "max_output_tokens": 60000,
+    }
+    for tag, gens in (("outer", ("g32", "g34")), ("inner", ("g33", "g331"))):
+        keys = sorted(k for k in runs if k.split("-")[0] in gens)
+        nbytes = sum(sizes[k] for k in keys)
+        arms[f"ladder_pair_{tag}"] = {
+            "policy": f"pair_{tag}",
+            "fraction": nbytes / total,
+            "n_runs": len(keys),
+            "rendered_bytes": nbytes,
+            "keys": keys,
+            "question": question(len(keys)),
+            "max_output_tokens": 60000,
+        }
+    return {"model": MODEL, "seed": SEED, "seed_b": SEED_B, "query": QUERY,
+            "full_rendered_bytes": total, "arms": arms}
 
 
 def context_for(arm: dict, data: dict) -> str:
     """The window of `data` that `arm` names."""
-    return ps.build_lineage_pack(data, keep=set(arm["keys"]))
+    return ps.build_lineage_pack(data, keep=set(arm["keys"]), gens=arm.get("gen_order"))
 
 
 def main() -> None:
