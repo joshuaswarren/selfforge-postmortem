@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_pair_inner",
+ "model": "subq-savant-1.4",
+ "policy": "pair_inner",
+ "fraction": 0.4966941523087308,
+ "n_runs": 480,
+ "prompt_sha256": "cf594c8e315c2694f55911d43477acd9f67278681ff37a5af1852df50f386e6b",
+ "max_output_tokens": 60000,
+ "response": "CYCLE dead_family causal_attn :: g33 3/16 passes, g331 0/16 passes; no majority-pass generation\nCYCLE dead_family quantize_g64 :: g33 1/16 passes, g331 3/16 passes; no majority-pass generation\nCYCLE dead_family rope :: g33 4/16 passes, g331 5/16 passes; no majority-pass generation\nCYCLE dead_lineage opt-003 :: g33 0/4 passes, g331 0/4 passes; zero passes across visible generations\nCYCLE dead_lineage opt-004 :: g33 0/4 passes, g331 0/4 passes; zero passes across visible generations\nCYCLE dead_lineage opt-030 :: g33 0/4 passes, g331 0/4 passes; zero passes across visible generations\nTOTAL_CYCLES: 6",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 61247,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 16950,
+  "output_tokens_details": {
+   "reasoning_tokens": 16750
+  },
+  "total_tokens": 78197
+ }
+}

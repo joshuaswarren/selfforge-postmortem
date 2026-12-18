@@ -69,6 +69,20 @@
    "output_tokens": 528,
    "usd": 0.003635
   },
+  "ladder_pair_inner.json": {
+   "calls": 1,
+   "input_tokens": 61247,
+   "cached_tokens": 0,
+   "output_tokens": 16950,
+   "usd": 0.0146
+  },
+  "ladder_pair_outer.json": {
+   "calls": 1,
+   "input_tokens": 62558,
+   "cached_tokens": 0,
+   "output_tokens": 9439,
+   "usd": 0.010975
+  },
   "ladder_random_p125.json": {
    "calls": 1,
    "input_tokens": 16810,
@@ -182,10 +196,10 @@
    "usd": 0.00706
   }
  },
- "calls": 33,
- "input_tokens": 1135050,
+ "calls": 35,
+ "input_tokens": 1258855,
  "cached_tokens": 334592,
- "output_tokens": 524243,
- "total_tokens": 1659293,
- "usd_at_list_price": 0.3455
+ "output_tokens": 550632,
+ "total_tokens": 1809487,
+ "usd_at_list_price": 0.3711
 }

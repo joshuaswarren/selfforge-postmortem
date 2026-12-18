@@ -126,7 +126,19 @@ def build() -> dict:
             "policy": g,
             "fraction": nbytes / total,
             "n_runs": len(keys),
-            "rendered_bytes": sum(sizes[k] for k in keys),
+            "rendered_bytes": nbytes,
+            "keys": keys,
+            "question": question(len(keys)),
+            "max_output_tokens": 60000,
+        }
+    for tag, gens in (("outer", ("g32", "g34")), ("inner", ("g33", "g331"))):
+        keys = sorted(k for k in runs if k.split("-")[0] in gens)
+        nbytes = sum(sizes[k] for k in keys)
+        arms[f"ladder_pair_{tag}"] = {
+            "policy": f"pair_{tag}",
+            "fraction": nbytes / total,
+            "n_runs": len(keys),
+            "rendered_bytes": nbytes,
             "keys": keys,
             "question": question(len(keys)),
             "max_output_tokens": 60000,

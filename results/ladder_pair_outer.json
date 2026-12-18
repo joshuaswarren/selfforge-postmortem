@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_pair_outer",
+ "model": "subq-savant-1.4",
+ "policy": "pair_outer",
+ "fraction": 0.5033058476912692,
+ "n_runs": 480,
+ "prompt_sha256": "18ab3649f624a96e8ebd0e8206d9e00851813125e22d8d2dfdd32b27624ce095",
+ "max_output_tokens": 60000,
+ "response": "CYCLE dead_family causal_attn :: g32 0/16 pass; g34 0/16 pass\nCYCLE dead_family quantize_g64 :: g32 4/16 pass; g34 2/16 pass\nCYCLE dead_family rope :: g32 1/16 pass; g34 0/16 pass\nTOTAL_CYCLES: 3",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 62558,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 9439,
+  "output_tokens_details": {
+   "reasoning_tokens": 9350
+  },
+  "total_tokens": 71997
+ }
+}
