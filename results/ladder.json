@@ -238,6 +238,20 @@
    "precision": 0.90625,
    "recall": 0.9666666666666667,
    "f1": 0.9354838709677419
+  },
+  {
+   "arm": "ladder_rev_full_r2",
+   "policy": "rev_full",
+   "fraction": 1.0,
+   "n_runs": 960,
+   "input_tokens": 122476,
+   "reported": 30,
+   "tp": 28,
+   "fp": 2,
+   "fn": 2,
+   "precision": 0.9333333333333333,
+   "recall": 0.9333333333333333,
+   "f1": 0.9333333333333333
   }
  ]
 }

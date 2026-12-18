@@ -201,7 +201,7 @@ by BM25 rank. Results are in the next section.
 
 ## Context-size ladder: where retrieval stops being enough
 
-Fifteen more live calls (`scripts/pack_ladder.py`, `scripts/run_ladder.py`, `scripts/score_ladder.py`;
+Sixteen more live calls (`scripts/pack_ladder.py`, `scripts/run_ladder.py`, `scripts/score_ladder.py`;
 `results/ladder.json`), each the same cycle question over a window of the lineage, scored against the
 same 30 model-free cycles. A window holds the share of the 960 runs shown; "random" is a seeded random
 sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
@@ -224,6 +224,7 @@ sample of runs, "bm25" the runs a BM25 retriever ranks highest for the question.
 | generations g32+g34 only (~50%) | 62,558 | 3 | 1.000 | 0.100 | 0.182 |
 | generations g33+g331 only (~50%) | 61,247 | 6 | 0.833 | 0.167 | 0.278 |
 | full lineage, generations reversed (100%) | 122,476 | 32 | 0.906 | 0.967 | 0.935 |
+| full lineage, generations reversed, run 2 (100%) | 122,476 | 30 | 0.933 | 0.933 | 0.933 |
 | full lineage (100%) | 122,454 | 29 | 1.000 | 0.967 | 0.983 |
 
 Reading it: recall climbs with the share of the lineage in the window, and the full lineage is best.
@@ -242,11 +243,11 @@ a random 25% window* (0.409) at twice the tokens — because only the never-pass
 `dead_lineage` cycles survive a skipped middle (the pair arms change which generations are visible,
 not only their order, so they bound the effect rather than isolate it); every oscillation, flap and
 recurring failure needs the complete ordered sequence. It is not generation count or token volume;
-it is the full lineage in order. The reversed-order control is consistent with order mattering: the
-same 960 runs with generations newest-first still scores F1 0.935 (vs 0.983 chronological) — the
-generation labels let the model reconstruct the timeline at full coverage, and the ~0.05 F1 cost is
-three extra false positives, inside the ±0.1 seed spread, so one call per arm cannot confirm an
-order effect.
+it is the full lineage in order. The reversed-order control now has a repeat: two reversed-order calls score F1 0.935 and 0.933 — both ~0.05 below
+the chronological 0.983, each carrying 2–3 extra false positives against the chronological run's
+zero. The generation labels let the model reconstruct the timeline at full coverage, and the penalty
+is small but repeatable — consistent with order mattering, though the chronological arm still has
+n=1.
 A window of similar runs is not a substitute for the whole lineage: a cycle is a pattern across
 generations, so the runs most similar to the question are not the runs that complete a pattern, and the
 BM25 windows score below the random ones at every size. Limits: one call per arm, one model, two seeds on the random windows only,
@@ -311,8 +312,8 @@ cycles with caught/missed badges, family lineage, the head-to-head table, a repl
 the verbatim Savant traces, and section 06 with the real-GPU hardware-verification table.
 
 **Spend**: every live Savant call in this repo is one row of `results/spend.json`
-(`python3 scripts/spend.py`): 36 calls, 1,963,244 tokens (1,381,331 input, 334,592 of them cached, plus
-581,913 output) = **$0.40 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
+(`python3 scripts/spend.py`): 37 calls, 2,117,772 tokens (1,503,807 input, 334,592 of them cached, plus
+613,965 output) = **$0.43 at SubQ's list price** ($0.10 / $0.01 cached / $0.50 per 1M tokens,
 [release notes](https://docs.subq.ai/using-the-api/release-notes)). One ladder call's response was
 lost when its job hit a time limit and was run again; the lost call is not in the ledger and cost at
 most about $0.04. Savant was free to use until 2026-12-13; this repo does not claim its calls were
