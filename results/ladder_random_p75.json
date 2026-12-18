@@ -1,0 +1,22 @@
+{
+ "arm": "ladder_random_p75",
+ "model": "subq-savant-1.4",
+ "policy": "random",
+ "fraction": 0.75,
+ "n_runs": 711,
+ "prompt_sha256": "a2c352d435c01c1df92a26e8b44940d1741621c87a9dd5e99a46658e0ea01c47",
+ "max_output_tokens": 60000,
+ "response": "CYCLE oscillating_family dequantize_g64 :: g32 fail -> g33 pass -> g331 fail -> g34 pass (majority state flips 3x)\nCYCLE oscillating_family topk8 :: g32 fail -> g33 pass -> g331 fail -> g34 pass (majority state flips 3x)\nCYCLE dead_family causal_attn :: g32 fail, g33 fail, g331 fail, g34 fail (never majority-passing)\nCYCLE dead_family quantize_g64 :: g32 fail, g33 fail, g331 fail, g34 fail (never majority-passing)\nCYCLE dead_family rope :: g32 fail, g33 fail, g331 fail, g34 fail (never majority-passing)\nCYCLE dead_lineage opt-003 :: zero passes in g32, g33, g331, g34\nCYCLE dead_lineage opt-004 :: zero passes in g32, g33, g331, g34\nCYCLE dead_lineage opt-032 :: zero passes in g32, g33, g331, g34\nCYCLE flapping_task opt-001 :: g32 no-pass, g33 pass, g331 no-pass, g34 no-pass (0-1-0-0)\nCYCLE flapping_task opt-002 :: g32 no-pass, g33 pass, g331 no-pass, g34 no-pass (0-1-0-0)\nCYCLE flapping_task opt-006 :: g32 pass, g33 pass, g331 no-pass, g34 pass (1-1-0-1)\nCYCLE flapping_task opt-008 :: g32 no-pass, g33 pass, g331 no-pass, g34 pass (0-1-0-1)\nCYCLE flapping_task opt-012 :: g32 pass, g33 no-pass, g331 pass, g34 pass (1-0-1-1)\nCYCLE flapping_task opt-031 :: g32 no-pass, g33 pass, g331 no-pass, g34 pass (0-1-0-1)\nCYCLE flapping_task opt-037 :: g32 no-pass, g33 pass, g331 pass, g34 no-pass (0-1-1-0)\nCYCLE flapping_task opt-038 :: g32 no-pass, g33 pass, g331 no-pass, g34 no-pass (0-1-0-0)\nCYCLE flapping_task opt-040 :: g32 no-pass, g33 no-pass, g331 pass, g34 no-pass (0-0-1-0)\nCYCLE flapping_task opt-054 :: g32 no-pass, g33 pass, g331 no-pass, g34 pass (0-1-0-1)\nCYCLE recurring_failure causal_attn | masked_fill misuse :: g32 (g32-4, g32-6), g33 (g33-5), g331 (g331-4), g34 (g34-0, g34-3)\nCYCLE recurring_failure causal_attn | triu misuse :: g32 (g32-11), g33 (g33-0), g331 (g331-5), g34 (g34-7)\nCYCLE recurring_failure causal_attn | shape/broadcast error :: g32 (g32-1), g33 (g33-6), g331 (g331-6), g34 (g34-4)\nCYCLE recurring_failure layernorm | numerical output mismatch :: g32 (g32-106), g331 (g331-108), g34 (g34-111)\nCYCLE recurring_failure quantize_g64 | output shape mismatch :: g32 (g32-108), g33 (g33-124), g34 (g34-114)\nCYCLE recurring_failure quantize_g64 | int8 dtype mismatch :: g32 (g32-111), g331 (g331-113), g34 (g34-115)\nCYCLE recurring_failure rope | shape/broadcast mismatch :: g32 (g32-148), g33 (g33-144), g331 (g331-146), g34 (g34-144)\nCYCLE recurring_failure rope | numerical output mismatch :: g32 (g32-153), g33 (g33-155), g331 (g331-152), g34 (g34-152)\nCYCLE recurring_failure scale_add | speedup below threshold :: g32 (g32-169), g33 (g33-173), g331 (g331-165), g34 (g34-170)\nCYCLE recurring_failure silu_mul | speedup below threshold :: g32 (g32-177), g33 (g33-189), g331 (g331-191)\nCYCLE recurring_failure topk8 | numerical output mismatch :: g32 (g32-213), g33 (g33-216), g331 (g331-208), g34 (g34-210)\nTOTAL_CYCLES: 29",
+ "response_kind": "text",
+ "usage": {
+  "input_tokens": 92254,
+  "input_tokens_details": {
+   "cached_tokens": 0
+  },
+  "output_tokens": 30657,
+  "output_tokens_details": {
+   "reasoning_tokens": 29549
+  },
+  "total_tokens": 122911
+ }
+}

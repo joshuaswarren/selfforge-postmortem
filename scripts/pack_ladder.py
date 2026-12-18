@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "packed" / "prompts_ladder.json"
 
 MODEL = "subq-savant-1.4"
-FRACTIONS = {"p125": 0.125, "p25": 0.25, "p50": 0.5}
+FRACTIONS = {"p125": 0.125, "p25": 0.25, "p50": 0.5, "p75": 0.75}
 POLICIES = ("random", "bm25")
 SEED = 20261217
 QUERY = ("dead end cycle oscillation recurring failure repeated across generations never passes "
